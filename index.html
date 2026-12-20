@@ -275,6 +275,101 @@
     .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 16px; }
     .brand-badge { background: var(--primary); padding: 3px 8px; border-radius: 5px; font-size: 12px; color: #fff; }
     .header-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    /* PRESENCE WIDGET (CHỈ HIỆN VỚI ADMIN) */
+    .presence-widget {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+    }
+    .presence-btn {
+      background: rgba(16, 185, 129, 0.16);
+      color: #a7f3d0;
+      border: 1px solid rgba(52, 211, 153, 0.35);
+      padding: 5px 11px;
+      border-radius: 20px;
+      font-size: 12.5px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      white-space: nowrap;
+    }
+    .presence-btn:hover {
+      background: rgba(16, 185, 129, 0.28);
+    }
+    .presence-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #34d399;
+      box-shadow: 0 0 0 3px rgba(52, 211, 153, 0.25);
+      display: inline-block;
+    }
+    .presence-dropdown {
+      position: absolute;
+      top: calc(100% + 8px);
+      right: 0;
+      width: 310px;
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.28);
+      z-index: 120;
+      overflow: hidden;
+    }
+    .presence-dd-header {
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--surface-soft);
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-strong);
+    }
+    .presence-dd-badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 12px;
+      background: rgba(16, 185, 129, 0.16);
+      color: var(--success);
+    }
+    .presence-list {
+      max-height: 280px;
+      overflow-y: auto;
+    }
+    .presence-item {
+      padding: 9px 14px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 12.5px;
+    }
+    .presence-item:last-child { border-bottom: none; }
+    .presence-item-name {
+      font-weight: 600;
+      color: var(--text-strong);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .presence-item-email {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .presence-item-time {
+      font-size: 11px;
+      color: var(--muted);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      white-space: nowrap;
+    }
+
     .user-pill {
       background: rgba(255,255,255,0.1);
       padding: 4px 10px;
@@ -1044,6 +1139,21 @@
         <button id="btnThemeToggle" type="button" class="btn btn-dark-outline" onclick="toggleThemeMode()" title="Chuyển giao diện Sáng / Tối">🌙 Giao diện tối</button>
         <button id="btnAdminPanel" class="btn btn-dark-outline hidden" onclick="openAdminModal()">⚙️ Quản lý Seller & Thành viên</button>
         <button id="btnExportExcel" class="btn btn-dark-outline hidden" onclick="exportToExcel()">📤 Export Excel</button>
+        <div id="presenceWidget" class="presence-widget hidden">
+          <button id="btnPresenceToggle" type="button" class="presence-btn" onclick="togglePresenceDropdown(event)" title="Xem ai đang truy cập (Chỉ Admin)">
+            <span class="presence-dot"></span>
+            <span id="presenceCountText">0 đang xem</span>
+          </button>
+          <div id="presenceDropdown" class="presence-dropdown hidden">
+            <div class="presence-dd-header">
+              <span>Đang truy cập KB</span>
+              <span id="presenceDropdownBadge" class="presence-dd-badge">0 online</span>
+            </div>
+            <div id="presenceList" class="presence-list">
+              <div style="padding:14px; text-align:center; color:var(--muted); font-size:12.5px;">Chưa có ai online</div>
+            </div>
+          </div>
+        </div>
         <div class="user-pill">
           <span id="userEmailDisplay">...</span>
           <span id="userRoleDisplay" class="role-tag">VIEWER</span>
@@ -1367,7 +1477,7 @@
       signOut,
       onAuthStateChanged
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-    import { getDatabase, ref, onValue, push, set, update, remove, get } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+    import { getDatabase, ref, onValue, push, set, update, remove, get, onDisconnect } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyANynvK75RwBE-2vH0GB6WsvSYcG8C8Ewg",
@@ -1406,6 +1516,9 @@
     let unsubSellers = null;
     let unsubAllowedUsers = null;
     let unsubIssues = null;
+    let unsubPresence = null;
+    let myPresenceRef = null;
+    let presenceMap = {};
     let lastSynthesizedPlanText = "";
 
     // ==========================================
@@ -1713,7 +1826,7 @@
     const emailToKey = (email) => email.toLowerCase().trim().replace(/\./g, ",");
 
     function isProtectedDefaultSeller(name) {
-      return String(name || "").trim().toUpperCase() === "CHUNG";
+      return false;
     }
 
     function normalizeSellerList(rawNames) {
@@ -1723,11 +1836,11 @@
         const clean = String(raw || "").trim();
         if (!clean) return;
         const key = clean.toUpperCase();
+        if (key === "CHUNG") return; // Bỏ chip CHUNG vì đã có Tất cả Seller
         if (seen.has(key)) return;
         seen.add(key);
         result.push(key);
       };
-      addName("CHUNG");
       (rawNames || []).forEach(addName);
       return result;
     }
@@ -1870,7 +1983,92 @@
       if (unsubSellers) { unsubSellers(); unsubSellers = null; }
       if (unsubAllowedUsers) { unsubAllowedUsers(); unsubAllowedUsers = null; }
       if (unsubIssues) { unsubIssues(); unsubIssues = null; }
+      if (unsubPresence) { unsubPresence(); unsubPresence = null; }
+      if (myPresenceRef) {
+        remove(myPresenceRef).catch(() => {});
+        myPresenceRef = null;
+      }
+      presenceMap = {};
       dataListenersAttached = false;
+    }
+
+    window.togglePresenceDropdown = (e) => {
+      e.stopPropagation();
+      const dd = document.getElementById("presenceDropdown");
+      if (dd) dd.classList.toggle("hidden");
+    };
+
+    document.addEventListener("click", (e) => {
+      const widget = document.getElementById("presenceWidget");
+      const dd = document.getElementById("presenceDropdown");
+      if (widget && dd && !widget.contains(e.target)) {
+        dd.classList.add("hidden");
+      }
+    });
+
+    function renderPresenceList() {
+      const countText = document.getElementById("presenceCountText");
+      const badgeEl = document.getElementById("presenceDropdownBadge");
+      const listEl = document.getElementById("presenceList");
+      if (!countText || !badgeEl || !listEl) return;
+
+      const users = Object.values(presenceMap || {}).filter(u => u && u.email);
+      users.sort((a, b) => (b.lastActive || 0) - (a.lastActive || 0));
+
+      countText.textContent = `${users.length} đang xem`;
+      badgeEl.textContent = `${users.length} online`;
+
+      if (users.length === 0) {
+        listEl.innerHTML = `<div style="padding:14px; text-align:center; color:var(--muted); font-size:12.5px;">Chưa có ai online</div>`;
+        return;
+      }
+
+      listEl.innerHTML = users.map(u => {
+        const isAdm = String(u.role || "").toLowerCase() === "admin" || isSuperAdminEmail(u.email);
+        const roleTag = isAdm
+          ? `<span class="role-tag-super" style="font-size:9px; padding:1px 5px;">ADMIN</span>`
+          : `<span class="role-tag" style="font-size:9px; padding:1px 5px;">${escapeHtml(String(u.role || "VIEWER").toUpperCase())}</span>`;
+        const displayName = u.name || u.email.split("@")[0];
+        return `
+          <div class="presence-item">
+            <div style="min-width:0;">
+              <div class="presence-item-name">
+                <span class="presence-dot" style="width:7px; height:7px; box-shadow:none;"></span>
+                <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${escapeHtml(displayName)}</span>
+                ${roleTag}
+              </div>
+              <div class="presence-item-email">${escapeHtml(u.email)}</div>
+            </div>
+            <div class="presence-item-time">${escapeHtml(u.onlineAt || "--:--")}</div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function startPresenceTracking() {
+      if (!currentUser || isGuestUser()) return;
+      const userKey = emailToKey(currentUser.email);
+      const now = new Date();
+      const pad = n => String(n).padStart(2, "0");
+      const onlineAt = `${pad(now.getHours())}:${pad(now.getMinutes())}`;
+
+      myPresenceRef = ref(db, `presence/${userKey}`);
+      const payload = {
+        email: String(currentUser.email || "").toLowerCase().trim(),
+        name: currentUser.displayName || String(currentUser.email || "").split("@")[0],
+        role: currentRole || "viewer",
+        onlineAt,
+        lastActive: Date.now()
+      };
+      set(myPresenceRef, payload).catch(err => console.warn("Không ghi được presence:", err));
+      onDisconnect(myPresenceRef).remove().catch(() => {});
+
+      if (currentRole === "admin" && !unsubPresence) {
+        unsubPresence = onValue(ref(db, "presence"), (snap) => {
+          presenceMap = snap.val() || {};
+          renderPresenceList();
+        }, (err) => console.warn("Presence listener warning:", err));
+      }
     }
 
     window.logout = async () => {
@@ -2157,7 +2355,15 @@
       }
 
       document.getElementById("guestNoticeBanner").classList.toggle("hidden", !guest);
-      document.getElementById("btnAdminPanel").classList.toggle("hidden", guest || currentRole !== "admin");
+      const isAdminRole = !guest && currentRole === "admin";
+      document.getElementById("btnAdminPanel").classList.toggle("hidden", !isAdminRole);
+      const presenceWidgetEl = document.getElementById("presenceWidget");
+      if (presenceWidgetEl) {
+        presenceWidgetEl.classList.toggle("hidden", !isAdminRole);
+        if (!isAdminRole) {
+          document.getElementById("presenceDropdown")?.classList.add("hidden");
+        }
+      }
       document.getElementById("adminDangerZone").classList.toggle("hidden", !isSuper);
       document.getElementById("btnExportExcel").classList.toggle("hidden", guest);
       document.getElementById("btnAddNewLog").classList.toggle("hidden", !canEdit);
@@ -2180,6 +2386,7 @@
 
       if (!dataListenersAttached) {
         dataListenersAttached = true;
+        startPresenceTracking();
 
         unsubSellers = onValue(ref(db, "sellers"), (snap) => {
           const val = snap.val();
@@ -2289,11 +2496,12 @@
         return;
       }
       let html = `<span class="seller-label">Seller:</span>`;
+      html += `<button class="seller-chip ${selectedSeller === 'ALL' ? 'active' : ''}" onclick="selectSeller('ALL')">🌐 Tất cả Seller</button>`;
       sellersList.forEach(s => {
+        if (String(s || "").trim().toUpperCase() === "CHUNG") return;
         const active = selectedSeller === s ? "active" : "";
         html += `<button class="seller-chip ${active}" onclick="selectSeller('${s}')">${s}</button>`;
       });
-      html += `<button class="seller-chip ${selectedSeller === 'ALL' ? 'active' : ''}" onclick="selectSeller('ALL')">🌐 Tất cả Seller</button>`;
       bar.innerHTML = html;
     }
 
