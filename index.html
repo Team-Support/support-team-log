@@ -2307,20 +2307,37 @@
       refreshCurrentTabView();
     };
 
+    function normFilterKey(str) {
+      return normalizeText(String(str || "")).replace(/\s+/g, " ").trim();
+    }
+
     function updateFilterDropdowns() {
-      const modules = new Set();
-      const mainMenus = new Set();
+      const modMap = new Map();
+      const menuMap = new Map();
       const authors = new Set();
+
+      const addGrouped = (map, rawVal) => {
+        const label = String(rawVal || "").replace(/\s+/g, " ").trim();
+        if (!label) return;
+        const key = normFilterKey(label);
+        if (!key) return;
+        if (!map.has(key)) {
+          map.set(key, { key, label, count: 1 });
+        } else {
+          map.get(key).count += 1;
+        }
+      };
+
       allIssues.forEach(item => {
         if (selectedSeller === "ALL" || (item.seller || "CHUNG") === selectedSeller) {
-          if (item.module) modules.add(item.module.trim());
-          if (item.mainMenu) mainMenus.add(item.mainMenu.trim());
+          addGrouped(modMap, item.module);
+          addGrouped(menuMap, item.mainMenu);
           if (item.author) authors.add(item.author.trim());
         }
       });
 
-      const sortedMods = Array.from(modules).sort((a, b) => a.localeCompare(b, "vi"));
-      const sortedMenus = Array.from(mainMenus).sort((a, b) => a.localeCompare(b, "vi"));
+      const sortedMods = Array.from(modMap.values()).sort((a, b) => a.label.localeCompare(b.label, "vi"));
+      const sortedMenus = Array.from(menuMap.values()).sort((a, b) => a.label.localeCompare(b.label, "vi"));
       const sortedAuthors = Array.from(authors).sort((a, b) => a.localeCompare(b, "vi"));
 
       const datalist = document.getElementById("authorSuggestionsList");
@@ -2330,18 +2347,18 @@
 
       ["quickModuleFilter", "logModuleFilter"].forEach(id => {
         const el = document.getElementById(id);
-        const cur = el.value;
+        const cur = normFilterKey(el.value);
         el.innerHTML = `<option value="">Tất cả Hệ thống (${sortedMods.length})</option>` +
-          sortedMods.map(m => `<option value="${escapeHtml(m)}">${escapeHtml(m)}</option>`).join("");
-        el.value = cur;
+          sortedMods.map(m => `<option value="${escapeHtml(m.key)}">${escapeHtml(m.label)} (${m.count})</option>`).join("");
+        el.value = modMap.has(cur) ? cur : "";
       });
 
       ["quickMainMenuFilter", "logMainMenuFilter"].forEach(id => {
         const el = document.getElementById(id);
-        const cur = el.value;
+        const cur = normFilterKey(el.value);
         el.innerHTML = `<option value="">Tất cả Menu chính (${sortedMenus.length})</option>` +
-          sortedMenus.map(m => `<option value="${escapeHtml(m)}">📂 ${escapeHtml(m)}</option>`).join("");
-        el.value = cur;
+          sortedMenus.map(m => `<option value="${escapeHtml(m.key)}">📂 ${escapeHtml(m.label)} (${m.count})</option>`).join("");
+        el.value = menuMap.has(cur) ? cur : "";
       });
     }
 
@@ -2582,7 +2599,7 @@
     };
 
     window.applySuggestionModule = (mod) => {
-      document.getElementById("quickModuleFilter").value = mod;
+      document.getElementById("quickModuleFilter").value = normFilterKey(mod);
       runQuickSearch();
     };
 
@@ -2654,8 +2671,8 @@
       for (const item of allIssues) {
         const itemSeller = item.seller || "CHUNG";
         if (selectedSeller !== "ALL" && itemSeller !== selectedSeller) continue;
-        if (modFilter && item.module.trim() !== modFilter) continue;
-        if (menuFilter && item.mainMenu.trim() !== menuFilter) continue;
+        if (modFilter && normFilterKey(item.module) !== modFilter) continue;
+        if (menuFilter && normFilterKey(item.mainMenu) !== menuFilter) continue;
         if (authorFilterNorm && !item._normAuthor.includes(authorFilterNorm)) continue;
 
         if (!profile.norm) {
@@ -2839,8 +2856,8 @@
       const filtered = allIssues.filter(item => {
         const itemSeller = item.seller || "CHUNG";
         if (selectedSeller !== "ALL" && itemSeller !== selectedSeller) return false;
-        if (modFilter && item.module.trim() !== modFilter) return false;
-        if (menuFilter && item.mainMenu.trim() !== menuFilter) return false;
+        if (modFilter && normFilterKey(item.module) !== modFilter) return false;
+        if (menuFilter && normFilterKey(item.mainMenu) !== menuFilter) return false;
         if (authorFilterNorm && !item._normAuthor.includes(authorFilterNorm)) return false;
         const isOutdated = item.outdated === true || item.outdated === "true";
         if (statusFilter === "active" && isOutdated) return false;
