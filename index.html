@@ -1527,7 +1527,7 @@
     const STOP_WORDS = new Set([
       "la", "va", "cua", "cho", "voi", "khi", "thi", "ma", "bi", "duoc", "khong",
       "ko", "k", "co", "trong", "tren", "duoi", "den", "tu", "nay", "do", "nhu",
-      "nao", "gi", "sao", "tai", "vi", "de", "nhung", "cac", "mot", "nhieu",
+      "nao", "gi", "sao", "tai", "vi", "de", "nhung", "cac", "nhieu",
       "user", "khach", "hang", "kh", "hoi", "bao", "em", "anh", "chi", "ad", "admin"
     ]);
 
@@ -1540,7 +1540,8 @@
       ["ma giam gia", "voucher", "coupon", "khuyen mai", "km", "promo", "promotion", "chiet khau", "giam gia"],
       ["hoa don", "hddt", "einvoice", "vat", "xuat hoa don", "mst", "ma so thue", "ky so"],
       ["ton kho", "kho", "wms", "inventory", "stock", "xuat kho", "nhap kho", "phieu xuat", "phieu nhap", "asn", "grn", "pick", "pack", "putaway", "kiem ke", "cycle count", "bin", "location", "chuyen kho", "thieu ton", "am kho"],
-      ["thanh toan", "payment", "gateway", "cong thanh toan", "vnpay", "momo", "zalopay", "qr", "chuyen khoan", "giao dich", "doi soat", "reconcile", "settlement", "3ds", "split tender"],
+      ["thanh toan 1 phan", "thanh toan mot phan", "mot phan", "1 phan", "split tender", "thanh toan nhieu lan", "thanh toan tach"],
+      ["thanh toan", "payment", "gateway", "cong thanh toan", "vnpay", "momo", "zalopay", "qr", "chuyen khoan", "giao dich", "doi soat", "reconcile", "settlement", "3ds"],
       ["pos", "quay", "thu ngan", "cashier", "ca lam viec", "shift", "mo ca", "dong ca", "ket ca", "in bill", "may in", "khach le"],
       ["erp", "hach toan", "cong no", "debt", "ar", "ap", "so cai", "gl", "phieu thu", "phieu chi", "ky ke toan", "dong ky", "chot so"],
       ["van chuyen", "giao hang", "ship", "nha van chuyen", "nvc", "ghn", "ghtk", "viettel", "ahamove", "grab", "ma van don", "tracking"],
@@ -1564,8 +1565,8 @@
 
       const wantsOutdated = norm.includes("rule cu") || norm.includes("cu");
       const rawTokens = norm.split(" ").filter(Boolean);
-      const coreWords = Array.from(new Set(rawTokens.filter(w => w.length >= 2 && !STOP_WORDS.has(w))));
-      const effectiveWords = coreWords.length > 0 ? coreWords : rawTokens.filter(w => w.length >= 2);
+      const coreWords = Array.from(new Set(rawTokens.filter(w => (w.length >= 2 || /^\d+$/.test(w)) && !STOP_WORDS.has(w))));
+      const effectiveWords = coreWords.length > 0 ? coreWords : rawTokens.filter(w => w.length >= 2 || /^\d+$/.test(w));
 
       const bigrams = [];
       for (let i = 0; i < effectiveWords.length - 1; i++) {
@@ -1606,7 +1607,7 @@
       return String(normStr || "")
         .replace(/[^\w\s]/g, " ")
         .split(/\s+/)
-        .filter(w => w.length >= 2);
+        .filter(w => w.length >= 2 || /^\d+$/.test(w));
     }
 
     function buildLocalSearchIndex(issues) {
@@ -1662,9 +1663,9 @@
 
       // A. Thưởng lớn nếu khớp nguyên cụm truy vấn
       if (profile.norm.length >= 4) {
-        if (item._normSym.includes(profile.norm)) score += 18;
-        else if (item._normSol.includes(profile.norm)) score += 11;
-        else if (item._normAll.includes(profile.norm)) score += 6;
+        if (item._normSym.includes(profile.norm)) score += 28;
+        else if (item._normSol.includes(profile.norm)) score += 18;
+        else if (item._normAll.includes(profile.norm)) score += 10;
       }
 
       // B. Thưởng bigram liền kề
@@ -3152,10 +3153,24 @@
         if (statusFilter === "active" && isOutdated) return false;
         if (statusFilter === "outdated" && !isOutdated) return false;
         if (!q) return true;
+        const normPhrase = q.replace(/\s+/g, " ");
+        if (normPhrase.includes(" ")) {
+          if (item._normAll.includes(normPhrase)) return true;
+          const alt1 = normPhrase.replace(/\b1 phan\b/g, "mot phan");
+          const alt2 = normPhrase.replace(/\bmot phan\b/g, "1 phan");
+          if (alt1 !== normPhrase && item._normAll.includes(alt1)) return true;
+          if (alt2 !== normPhrase && item._normAll.includes(alt2)) return true;
+        }
         return q.split(/\s+/).every(word => item._normAll.includes(word));
       });
 
       filtered.sort((a, b) => {
+        if (q && q.includes(" ")) {
+          const normPhrase = q.replace(/\s+/g, " ");
+          const aExact = a._normAll.includes(normPhrase) ? 1 : 0;
+          const bExact = b._normAll.includes(normPhrase) ? 1 : 0;
+          if (aExact !== bExact) return bExact - aExact;
+        }
         const diff = (a._orderIndex || 0) - (b._orderIndex || 0);
         return sortOrder === "newest" ? -diff : diff;
       });
