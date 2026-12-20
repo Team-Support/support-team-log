@@ -1574,12 +1574,28 @@
       }
 
       const matchedGroupIds = new Set();
-      effectiveWords.forEach(w => {
-        if (SYNONYM_LOOKUP.has(w)) matchedGroupIds.add(SYNONYM_LOOKUP.get(w));
+      let hasSpecificPhraseGroup = false;
+
+      // Ưu tiên khớp cụm đồng nghĩa dài (>= 3 từ) như "thanh toan 1 phan" / "thanh toan mot phan"
+      SYNONYM_GROUPS.forEach((group, idx) => {
+        for (const term of group) {
+          if (term.split(" ").length >= 3 && norm.includes(term)) {
+            matchedGroupIds.add(idx);
+            hasSpecificPhraseGroup = true;
+            break;
+          }
+        }
       });
-      bigrams.forEach(bg => {
-        if (SYNONYM_LOOKUP.has(bg)) matchedGroupIds.add(SYNONYM_LOOKUP.get(bg));
-      });
+
+      // Chỉ mở rộng nhóm con 1-2 từ khi chưa khớp cụm đồng nghĩa đặc thù >= 3 từ
+      if (!hasSpecificPhraseGroup) {
+        effectiveWords.forEach(w => {
+          if (SYNONYM_LOOKUP.has(w)) matchedGroupIds.add(SYNONYM_LOOKUP.get(w));
+        });
+        bigrams.forEach(bg => {
+          if (SYNONYM_LOOKUP.has(bg)) matchedGroupIds.add(SYNONYM_LOOKUP.get(bg));
+        });
+      }
 
       const expandedSet = new Set(effectiveWords);
       const matchedGroups = [];
@@ -1716,7 +1732,8 @@
         }
       }
 
-      const minRequired = profile.coreWords.length <= 1 ? 1 : Math.ceil(profile.coreWords.length * 0.5);
+      const nWords = profile.coreWords.length;
+      const minRequired = nWords <= 1 ? 1 : (nWords <= 5 ? Math.ceil(nWords * 0.5) : 3);
       if (score <= 0 || (coreHits + Math.min(1.5, synHits * 0.5)) < minRequired) {
         return { score: 0, pct: 0 };
       }
@@ -2204,9 +2221,9 @@
       let safe = escapeHtml(text || "");
       safe = safe.replace(/~~([^~]+)~~/g, '<del class="strike-text">$1</del>');
       const rawWords = highlightQuery
-        ? highlightQuery.trim().split(/\s+/).filter(w => w.length >= 2)
+        ? highlightQuery.trim().split(/\s+/).filter(w => w.length >= 2 || /^\d+$/.test(w))
         : [];
-      const allHighlightTerms = Array.from(new Set([...rawWords, ...extraTerms.filter(t => t.length >= 2)]))
+      const allHighlightTerms = Array.from(new Set([...rawWords, ...extraTerms.filter(t => t.length >= 2 || /^\d+$/.test(t))]))
         .slice(0, 18)
         .map(w => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
 
