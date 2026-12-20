@@ -1600,53 +1600,133 @@
       };
     }
 
+    let searchStats = { totalDocs: 0, docFreq: new Map() };
+
+    function tokenize(normStr) {
+      return String(normStr || "")
+        .replace(/[^\w\s]/g, " ")
+        .split(/\s+/)
+        .filter(w => w.length >= 2);
+    }
+
+    function buildLocalSearchIndex(issues) {
+      const docFreq = new Map();
+      for (const item of issues) {
+        const symToks = tokenize(item._normSym);
+        const modToks = tokenize(item._normMod);
+        const solToks = tokenize(item._normSol);
+        const extToks = tokenize(item._normExtra);
+
+        item._tokens = {
+          sym: new Set(symToks),
+          mod: new Set(modToks),
+          sol: new Set(solToks),
+          ext: new Set(extToks)
+        };
+        item._allTokenSet = new Set([...symToks, ...modToks, ...solToks, ...extToks]);
+
+        for (const tok of item._allTokenSet) {
+          docFreq.set(tok, (docFreq.get(tok) || 0) + 1);
+        }
+      }
+      searchStats = { totalDocs: Math.max(1, issues.length), docFreq };
+    }
+
+    function isFuzzyMatch(a, b, maxDist) {
+      if (Math.abs(a.length - b.length) > maxDist) return false;
+      if (a === b) return true;
+      const dp = Array.from({ length: a.length + 1 }, () => new Array(b.length + 1).fill(0));
+      for (let i = 0; i <= a.length; i++) dp[i][0] = i;
+      for (let j = 0; j <= b.length; j++) dp[0][j] = j;
+      for (let i = 1; i <= a.length; i++) {
+        let rowMin = Infinity;
+        for (let j = 1; j <= b.length; j++) {
+          const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+          dp[i][j] = Math.min(dp[i - 1][j] + 1, dp[i][j - 1] + 1, dp[i - 1][j - 1] + cost);
+          if (dp[i][j] < rowMin) rowMin = dp[i][j];
+        }
+        if (rowMin > maxDist) return false;
+      }
+      return dp[a.length][b.length] <= maxDist;
+    }
+
     function scoreIssueAgainstProfile(item, profile) {
       if (!profile.norm) return { score: 1, pct: 100 };
 
-      let score = 0;
+      const N = searchStats.totalDocs || Math.max(1, allIssues.length);
+      const dfMap = searchStats.docFreq;
       const isOutdated = item.outdated === true || item.outdated === "true";
 
-      if (item._normSym.includes(profile.norm)) score += 22;
-      else if (item._normSol.includes(profile.norm)) score += 14;
-      else if (item._normAll.includes(profile.norm)) score += 9;
+      let score = 0;
+      let coreHits = 0;
 
+      // A. Thưởng lớn nếu khớp nguyên cụm truy vấn
+      if (profile.norm.length >= 4) {
+        if (item._normSym.includes(profile.norm)) score += 18;
+        else if (item._normSol.includes(profile.norm)) score += 11;
+        else if (item._normAll.includes(profile.norm)) score += 6;
+      }
+
+      // B. Thưởng bigram liền kề
       for (const bg of profile.bigrams) {
-        if (item._normSym.includes(bg)) score += 8;
-        else if (item._normSol.includes(bg)) score += 5;
+        if (item._normSym.includes(bg)) score += 6;
         else if (item._normMod.includes(bg)) score += 4;
+        else if (item._normSol.includes(bg)) score += 3.5;
       }
 
-      let coreMatched = 0;
+      // C. Chấm điểm BM25-like theo từng từ khóa gốc + Fuzzy fallback
+      const toks = item._tokens || { sym: new Set(), mod: new Set(), sol: new Set(), ext: new Set() };
+      const allSet = item._allTokenSet || new Set();
       for (const w of profile.coreWords) {
-        let hit = false;
-        if (item._normSym.includes(w)) { score += 6; hit = true; }
-        if (item._normMod.includes(w)) { score += 4; hit = true; }
-        if (item._normSol.includes(w)) { score += 4; hit = true; }
-        if (item._normExtra.includes(w)) { score += 2; hit = true; }
-        if (hit) coreMatched++;
+        const df = dfMap.get(w) || 1;
+        const idf = Math.log(1 + (N - df + 0.5) / (df + 0.5));
+
+        const fieldWeight =
+          (toks.sym.has(w) ? 3.0 : 0) +
+          (toks.mod.has(w) ? 2.2 : 0) +
+          (toks.sol.has(w) ? 1.8 : 0) +
+          (toks.ext.has(w) ? 1.0 : 0);
+
+        if (fieldWeight > 0) {
+          score += idf * fieldWeight;
+          coreHits++;
+        } else if (w.length >= 4) {
+          const maxDist = w.length >= 7 ? 2 : 1;
+          for (const cand of allSet) {
+            if (Math.abs(cand.length - w.length) <= maxDist && isFuzzyMatch(w, cand, maxDist)) {
+              score += idf * 0.9;
+              coreHits += 0.7;
+              break;
+            }
+          }
+        }
       }
 
-      let synonymHits = 0;
+      // D. Mở rộng từ đồng nghĩa với trọng số vừa phải (0.45)
+      let synHits = 0;
       for (const syn of profile.expandedTerms) {
         if (profile.coreWords.includes(syn)) continue;
-        if (item._normSym.includes(syn)) { score += 3.5; synonymHits++; }
-        else if (item._normMod.includes(syn)) { score += 2.5; synonymHits++; }
-        else if (item._normSol.includes(syn)) { score += 2; synonymHits++; }
+        if (item._normSym.includes(syn) || item._normMod.includes(syn)) {
+          score += 1.4;
+          synHits++;
+        } else if (item._normSol.includes(syn)) {
+          score += 0.8;
+          synHits++;
+        }
       }
 
-      const totalEvidence = coreMatched + Math.min(2, synonymHits);
-      const minRequired = profile.coreWords.length <= 1 ? 1 : Math.ceil(profile.coreWords.length * 0.45);
-      if (score <= 0 || totalEvidence < minRequired) {
+      const minRequired = profile.coreWords.length <= 1 ? 1 : Math.ceil(profile.coreWords.length * 0.5);
+      if (score <= 0 || (coreHits + Math.min(1.5, synHits * 0.5)) < minRequired) {
         return { score: 0, pct: 0 };
       }
 
+      // E. Ưu tiên Rule đang áp dụng
       if (!profile.wantsOutdated) {
-        if (!isOutdated) score *= 1.18;
-        else score *= 0.72;
+        score *= isOutdated ? 0.65 : 1.15;
       }
 
-      const baseScale = Math.max(18, profile.coreWords.length * 9 + 14);
-      const pct = Math.min(99, Math.max(42, Math.round((score / baseScale) * 100)));
+      const maxRef = Math.max(12, profile.coreWords.length * 8.5 + 8);
+      const pct = Math.min(99, Math.max(38, Math.round((score / maxRef) * 100)));
       return { score, pct };
     }
 
@@ -2449,6 +2529,7 @@
             return item;
           });
 
+          buildLocalSearchIndex(allIssues);
           document.getElementById("totalBadgeCount").textContent = allIssues.length;
           const adminCountEl = document.getElementById("adminTotalIssuesText");
           if (adminCountEl) adminCountEl.textContent = allIssues.length;
@@ -2866,7 +2947,7 @@
           <div class="empty-search-state">
             <div style="font-size:32px; margin-bottom:8px;">🔎</div>
             <div style="font-size:15px; font-weight:600; color:var(--text-strong); margin-bottom:4px;">
-              Dán câu hỏi hoặc mô tả lỗi của User để tự động tổng hợp phương án & gợi ý Top 20 case
+              Dán câu hỏi hoặc mô tả lỗi của User để tự động tổng hợp phương án & gợi ý Top 5 case
             </div>
             <div>Hỗ trợ hiểu từ đồng nghĩa nghiệp vụ (ERP, WMS, POS, Payment, kẹt đơn, mã giảm giá, hóa đơn...) và tự động ưu tiên Rule đang áp dụng.</div>
             ${pillsHtml ? `<div style="margin-top:18px; font-size:12px; font-weight:600; text-transform:uppercase;">Hoặc lọc nhanh theo hệ thống phổ biến:</div><div class="module-suggestions">${pillsHtml}</div>` : ""}
@@ -2894,7 +2975,7 @@
       }
 
       scored.sort((a, b) => (b.score - a.score) || ((b.item._orderIndex || 0) - (a.item._orderIndex || 0)));
-      const topResults = scored.slice(0, 20);
+      const topResults = scored.slice(0, 5);
 
       if (topResults.length === 0) {
         lastSynthesizedPlanText = "";
