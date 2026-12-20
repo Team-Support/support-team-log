@@ -1140,7 +1140,8 @@
   <div id="appScreen" class="hidden">
     <header>
       <div class="brand">
-        <span>Knowledge Base Team Support</span>
+        <span class="brand-badge">KB</span>
+        <span>Support Team Log</span>
       </div>
       <div class="header-actions">
         <button id="btnThemeToggle" type="button" class="btn btn-dark-outline" onclick="toggleThemeMode()" title="Chuyển giao diện Sáng / Tối">🌙 Giao diện tối</button>
@@ -1457,6 +1458,30 @@
           </p>
           <button id="btnResetAllIssues" type="button" class="btn btn-danger-solid btn-sm" onclick="resetAllIssuesDatabase()">🗑️ Xóa toàn bộ dữ liệu để đồng bộ lại</button>
         </div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- MODAL 4: CHỌN PHẠM VI EXPORT EXCEL -->
+  <div id="exportModal" class="modal-backdrop" onclick="if(event.target===this) closeModal('exportModal')">
+    <div class="modal" style="max-width: 460px;">
+      <div class="modal-header">
+        <h3>📤 Export Excel</h3>
+        <button class="btn btn-outline btn-sm" onclick="closeModal('exportModal')">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label>Chọn dữ liệu Seller muốn xuất file Excel:</label>
+          <select id="exportSellerSelect" class="input-box" onchange="updateExportCountPreview()"></select>
+        </div>
+        <div id="exportCountPreview" style="font-size:13px; color:var(--muted); background:var(--surface-soft); padding:10px 12px; border-radius:6px; border:1px solid var(--border);">
+          Đang tính số lượng case...
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-outline" onclick="closeModal('exportModal')">Hủy</button>
+        <button class="btn btn-success" onclick="confirmExportExcel()">📥 Tải file Excel</button>
       </div>
     </div>
   </div>
@@ -3657,7 +3682,59 @@
 
     window.exportToExcel = () => {
       if (isGuestUser()) return;
-      const data = allIssues.map(x => ({
+      const select = document.getElementById("exportSellerSelect");
+      if (!select) return;
+
+      const sellerSet = new Set(sellersList.map(s => String(s || "").trim().toUpperCase()).filter(Boolean));
+      allIssues.forEach(x => {
+        const s = String(x.seller || "CHUNG").trim().toUpperCase();
+        if (s && s !== "CHUNG") sellerSet.add(s);
+      });
+      const sortedSellers = Array.from(sellerSet).sort((a, b) => a.localeCompare(b, "vi"));
+
+      select.innerHTML =
+        `<option value="ALL">🌐 Tất cả Seller (${allIssues.length} case)</option>` +
+        sortedSellers.map(s => {
+          const count = allIssues.filter(x => String(x.seller || "CHUNG").trim().toUpperCase() === s).length;
+          return `<option value="${escapeHtml(s)}">${escapeHtml(s)} (${count} case)</option>`;
+        }).join("");
+
+      if (selectedSeller !== "ALL" && sellerSet.has(selectedSeller)) {
+        select.value = selectedSeller;
+      } else {
+        select.value = "ALL";
+      }
+
+      updateExportCountPreview();
+      openModal("exportModal");
+    };
+
+    window.updateExportCountPreview = () => {
+      const select = document.getElementById("exportSellerSelect");
+      const preview = document.getElementById("exportCountPreview");
+      if (!select || !preview) return;
+      const chosen = select.value;
+      const count = chosen === "ALL"
+        ? allIssues.length
+        : allIssues.filter(x => String(x.seller || "CHUNG").trim().toUpperCase() === chosen).length;
+      const label = chosen === "ALL" ? "Tất cả Seller" : `Seller ${chosen}`;
+      preview.innerHTML = `Sẽ xuất <b>${count}</b> case thuộc <b>${escapeHtml(label)}</b> ra file Excel (.xlsx).`;
+    };
+
+    window.confirmExportExcel = () => {
+      if (isGuestUser()) return;
+      const select = document.getElementById("exportSellerSelect");
+      const chosen = select ? select.value : "ALL";
+      const rows = chosen === "ALL"
+        ? allIssues
+        : allIssues.filter(x => String(x.seller || "CHUNG").trim().toUpperCase() === chosen);
+
+      if (rows.length === 0) {
+        alert("Không có dữ liệu nào để xuất Excel cho lựa chọn này!");
+        return;
+      }
+
+      const data = rows.map(x => ({
         "Seller": x.seller || "CHUNG",
         "Ngày": x.date || "",
         "Hệ thống liên quan": x.module || "",
@@ -3678,10 +3755,18 @@
         "Số lượng ảnh": x.images ? x.images.length : 0,
         "Trạng thái": x.outdated ? "Rule cũ" : "Đang áp dụng"
       }));
+
       const ws = XLSX.utils.json_to_sheet(data);
       const wb = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(wb, ws, "Support_KB");
-      XLSX.writeFile(wb, `Support_Team_Log_${new Date().toISOString().slice(0,10)}.xlsx`);
+      const sheetName = chosen === "ALL" ? "Support_KB" : `Support_${chosen}`.slice(0, 31);
+      XLSX.utils.book_append_sheet(wb, ws, sheetName);
+      const dateStr = new Date().toISOString().slice(0, 10);
+      const fileName = chosen === "ALL"
+        ? `Support_Team_Log_ALL_${dateStr}.xlsx`
+        : `Support_Team_Log_${chosen}_${dateStr}.xlsx`;
+      XLSX.writeFile(wb, fileName);
+      closeModal("exportModal");
+      showToast(`✅ Đã xuất ${rows.length} case ra file ${fileName}`);
     };
 
     function escapeHtml(str) {
