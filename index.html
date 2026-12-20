@@ -1029,8 +1029,16 @@
 <body>
   <datalist id="authorSuggestionsList"></datalist>
 
+  <!-- MÀN HÌNH CHỜ KHI KIỂM TRA PHIÊN ĐĂNG NHẬP (TRÁNH NHÁY LOGIN KHI F5) -->
+  <div id="loadingScreen" class="center-screen">
+    <div style="text-align:center; color:var(--muted);">
+      <div style="font-size:15px; font-weight:600; color:var(--text-strong); margin-bottom:4px;">Support Team Log</div>
+      <div style="font-size:13px;">Đang khôi phục phiên đăng nhập...</div>
+    </div>
+  </div>
+
   <!-- 1. MÀN HÌNH ĐĂNG NHẬP & ĐĂNG KÝ -->
-  <div id="loginScreen" class="center-screen">
+  <div id="loginScreen" class="center-screen hidden">
     <div class="auth-card">
       <div id="loginModeBlock">
         <h1 class="auth-header-title">Đăng nhập</h1>
@@ -2319,10 +2327,13 @@
     }
 
     onAuthStateChanged(auth, async (user) => {
+      const loadingEl = document.getElementById("loadingScreen");
+      const hideLoading = () => { if (loadingEl) loadingEl.classList.add("hidden"); };
       if (!user) {
         detachDataListeners();
         currentUser = null;
         currentRole = null;
+        hideLoading();
         document.getElementById("loginScreen").classList.remove("hidden");
         document.getElementById("appScreen").classList.add("hidden");
         return;
@@ -2334,6 +2345,7 @@
         await signOut(auth).catch(() => {});
         currentUser = null;
         currentRole = null;
+        hideLoading();
         document.getElementById("loginScreen").classList.remove("hidden");
         document.getElementById("appScreen").classList.add("hidden");
         switchAuthMode("register");
@@ -2366,7 +2378,8 @@
             await signOut(auth).catch(() => {});
             currentUser = null;
             currentRole = null;
-            document.getElementById("loginScreen").classList.remove("hidden");
+            hideLoading();
+        document.getElementById("loginScreen").classList.remove("hidden");
             document.getElementById("appScreen").classList.add("hidden");
             switchAuthMode("register");
             alert("Không tìm thấy tài khoản. Vui lòng đăng ký lại.");
@@ -2395,7 +2408,8 @@
             await signOut(auth).catch(() => {});
             currentUser = null;
             currentRole = null;
-            document.getElementById("loginScreen").classList.remove("hidden");
+            hideLoading();
+        document.getElementById("loginScreen").classList.remove("hidden");
             document.getElementById("appScreen").classList.add("hidden");
             switchAuthMode("register");
             alert("Không tìm thấy tài khoản. Vui lòng đăng ký lại.");
@@ -2420,6 +2434,7 @@
         currentUser = null;
         currentRole = null;
         document.getElementById("appScreen").classList.add("hidden");
+        hideLoading();
         document.getElementById("loginScreen").classList.remove("hidden");
         switchAuthMode("login");
 
@@ -2432,6 +2447,8 @@
     });
 
     function enterAppWithCurrentRole() {
+      const loadingEl = document.getElementById("loadingScreen");
+      if (loadingEl) loadingEl.classList.add("hidden");
       document.getElementById("loginScreen").classList.add("hidden");
       document.getElementById("appScreen").classList.remove("hidden");
 
