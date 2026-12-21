@@ -2251,7 +2251,21 @@
 
     function renderFormattedText(text, highlightQuery = "", extraTerms = []) {
       let safe = escapeHtml(text || "");
+      // 1. Gạch ngang ~~text~~
       safe = safe.replace(/~~([^~]+)~~/g, '<del class="strike-text">$1</del>');
+
+      // 2. Link dạng markdown [tên hiển thị](https://...)
+      safe = safe.replace(
+        /\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/gi,
+        '<a href="$2" target="_blank" rel="noopener noreferrer" class="doc-link-btn" onclick="event.stopPropagation()">$1</a>'
+      );
+
+      // 3. Link trần https://... (không nằm trong thuộc tính thẻ HTML)
+      safe = safe.replace(
+        /(^|[\s(>])(https?:\/\/[^\s<>"'\)]+)/gi,
+        '$1<a href="$2" target="_blank" rel="noopener noreferrer" class="doc-link-btn" onclick="event.stopPropagation()">$2</a>'
+      );
+
       const rawWords = highlightQuery
         ? highlightQuery.trim().split(/\s+/).filter(w => w.length >= 2 || /^\d+$/.test(w))
         : [];
