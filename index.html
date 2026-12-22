@@ -1268,8 +1268,7 @@
   <div id="appScreen" class="hidden">
     <header>
       <div class="brand">
-        <span class="brand-badge">KB</span>
-        <span>Support Team Log</span>
+        <span>Knowledge Base Team Support</span>
       </div>
       <div class="header-actions">
         <button id="btnThemeToggle" type="button" class="btn btn-dark-outline" onclick="toggleThemeMode()" title="Chuyển giao diện Sáng / Tối">🌙 Giao diện tối</button>
@@ -2847,6 +2846,59 @@
       return normalizeText(String(str || "")).replace(/\s+/g, " ").trim();
     }
 
+    function cleanAuthorName(rawAuthor) {
+      let s = String(rawAuthor || "").trim();
+      if (!s) return "";
+      // Bỏ phần trong ngoặc (...) hoặc ((...))
+      s = s.replace(/\s*\(+[^)]*\)+/g, " ");
+      // Bỏ hậu tố "Thông báo từ ...", "thông tin từ ...", "hướng dẫn từ ..." nếu dính sau tên
+      s = s.replace(/\s+(?:thong\s*bao|thong\s*tin|huong\s*dan)\s+tu\s+.+$/i, " ");
+      // Chuẩn hóa dấu chấm viết tắt: "A. Duẩn" / "A.Duẩn" / "Anh. Duẩn" -> "A Duẩn"
+      s = s.replace(/\b([a-zA-Z])\.(?=\s*[\p{L}]|$)/gu, "$1 ");
+      s = s.replace(/\s+/g, " ").trim();
+      if (!s) return "";
+      return s
+        .split(" ")
+        .map(part => {
+          if (!part) return "";
+          const lower = part.toLowerCase();
+          return lower.charAt(0).toUpperCase() + lower.slice(1);
+        })
+        .join(" ");
+    }
+
+    function getAuthorGroupKey(rawAuthor) {
+      const cleaned = cleanAuthorName(rawAuthor);
+      if (!cleaned) return "";
+      const norm = normalizeText(cleaned)
+        .replace(/^(?:anh|chi|mr|mrs|ms|em|a|c)\s+/i, "")
+        .replace(/[^a-z0-9\s]/g, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+      if (!norm) return "";
+      const parts = norm.split(" ").filter(Boolean);
+      if (parts.length >= 2 && parts[0].length === 1) {
+        // Gom dạng viết tắt "A Duẩn" / "A Nguyen" -> "<initial>_<last>"
+        return `${parts[0]}_${parts[parts.length - 1]}`;
+      }
+      return parts.join(" ");
+    }
+
+    function matchesAuthorFilter(rawAuthor, filterNorm) {
+      if (!filterNorm) return true;
+      const cleanFilter = getAuthorGroupKey(filterNorm) || filterNorm.replace(/\./g, " ").replace(/\s+/g, " ").trim();
+      const rawNorm = normalizeText(rawAuthor || "").replace(/\./g, " ").replace(/\s+/g, " ").trim();
+      const cleanedNorm = normalizeText(cleanAuthorName(rawAuthor)).replace(/\./g, " ").replace(/\s+/g, " ").trim();
+      const groupKey = getAuthorGroupKey(rawAuthor).replace(/_/g, " ");
+      return (
+        rawNorm.includes(filterNorm) ||
+        rawNorm.includes(cleanFilter) ||
+        cleanedNorm.includes(filterNorm) ||
+        cleanedNorm.includes(cleanFilter) ||
+        (groupKey && (groupKey.includes(cleanFilter) || cleanFilter.includes(groupKey)))
+      );
+    }
+
     function updateFilterDropdowns() {
       const modMap = new Map();
       const menuMap = new Map();
@@ -2868,13 +2920,31 @@
         if (selectedSeller === "ALL" || (item.seller || "CHUNG") === selectedSeller) {
           addGrouped(modMap, item.module);
           addGrouped(menuMap, item.mainMenu);
-          if (item.author) authors.add(item.author.trim());
+          if (item.author) {
+            const cleaned = cleanAuthorName(item.author);
+            if (cleaned) authors.add(cleaned);
+          }
         }
       });
 
       const sortedMods = Array.from(modMap.values()).sort((a, b) => a.label.localeCompare(b.label, "vi"));
       const sortedMenus = Array.from(menuMap.values()).sort((a, b) => a.label.localeCompare(b.label, "vi"));
-      const sortedAuthors = Array.from(authors).sort((a, b) => a.localeCompare(b, "vi"));
+      const authorDedupMap = new Map();
+      Array.from(authors).forEach(name => {
+        const key = getAuthorGroupKey(name);
+        if (!key) return;
+        const currentBest = authorDedupMap.get(key);
+        const isCurrentAbbr = currentBest ? /^(?:[\p{L}]\s+|\S+\s+[\p{L}])$/u.test(currentBest) : true;
+        const isNewAbbr = /^(?:[\p{L}]\s+|\S+\s+[\p{L}])$/u.test(name);
+        if (
+          !currentBest ||
+          (isCurrentAbbr && !isNewAbbr) ||
+          (isCurrentAbbr === isNewAbbr && name.length > currentBest.length)
+        ) {
+          authorDedupMap.set(key, name);
+        }
+      });
+      const sortedAuthors = Array.from(authorDedupMap.values()).sort((a, b) => a.localeCompare(b, "vi"));
 
       const datalist = document.getElementById("authorSuggestionsList");
       if (datalist) {
@@ -3209,7 +3279,7 @@
         if (selectedSeller !== "ALL" && itemSeller !== selectedSeller) continue;
         if (modFilter && normFilterKey(item.module) !== modFilter) continue;
         if (menuFilter && normFilterKey(item.mainMenu) !== menuFilter) continue;
-        if (authorFilterNorm && !item._normAuthor.includes(authorFilterNorm)) continue;
+        if (authorFilterNorm && !matchesAuthorFilter(item.author, authorFilterNorm)) continue;
 
         if (!profile.norm) {
           const isOld = item.outdated === true || item.outdated === "true";
@@ -3394,7 +3464,7 @@
         if (selectedSeller !== "ALL" && itemSeller !== selectedSeller) return false;
         if (modFilter && normFilterKey(item.module) !== modFilter) return false;
         if (menuFilter && normFilterKey(item.mainMenu) !== menuFilter) return false;
-        if (authorFilterNorm && !item._normAuthor.includes(authorFilterNorm)) return false;
+        if (authorFilterNorm && !matchesAuthorFilter(item.author, authorFilterNorm)) return false;
         const isOutdated = item.outdated === true || item.outdated === "true";
         if (statusFilter === "active" && isOutdated) return false;
         if (statusFilter === "outdated" && !isOutdated) return false;
@@ -3968,7 +4038,7 @@
     // ==========================================
     // TAB 3: HỎI AI (BETA) — GEMINI QUA APPS SCRIPT WEB APP
     // ==========================================
-    const AI_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbwNQWK7T2EIq2d_yLsX5IAiEsKIj4LhG-3ZIs9YSovnWejjd9cnUDDaTO7EBl3URWwWrw/exec";
+    const AI_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbwNQWK7T2Elq2d_yLsX5IAiEsKlj4LhG-3ZIs9YSovnWejjd9cnUDDaTO7EBl3URWwWrw/exec";
 
     const SELLER_ALIASES = {
       "PV": "PVU",
