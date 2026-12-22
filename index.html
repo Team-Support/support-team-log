@@ -2849,14 +2849,20 @@
     function cleanAuthorName(rawAuthor) {
       let s = String(rawAuthor || "").trim();
       if (!s) return "";
-      // Bỏ phần trong ngoặc (...) hoặc ((...))
-      s = s.replace(/\s*\(+[^)]*\)+/g, " ");
-      // Bỏ hậu tố "Thông báo từ ...", "thông tin từ ...", "hướng dẫn từ ..." nếu dính sau tên
-      s = s.replace(/\s+(?:thong\s*bao|thong\s*tin|huong\s*dan)\s+tu\s+.+$/i, " ");
-      // Chuẩn hóa dấu chấm viết tắt: "A. Duẩn" / "A.Duẩn" / "Anh. Duẩn" -> "A Duẩn"
+
+      // 1. Bỏ toàn bộ phần trong ngoặc đơn (kể cả ngoặc lồng hoặc thiếu ngoặc đóng ở cuối)
+      s = s.replace(/\([^)]*\)/g, " ");
+      s = s.replace(/\(.*$/g, " ");
+
+      // 2. Bỏ các cụm ghi chú tiếng Việt có dấu hoặc không dấu ở sau tên
+      s = s.replace(/\s+(?:thông\s*báo|thông\s*tin|hướng\s*dẫn|thong\s*bao|thong\s*tin|huong\s*dan)(?:\s+(?:từ|bởi|tu|boi))?\b.*$/i, " ");
+
+      // 3. Chuẩn hóa dấu chấm viết tắt: "A. Duẩn" / "A.Duẩn" -> "A Duẩn"
       s = s.replace(/\b([a-zA-Z])\.(?=\s*[\p{L}]|$)/gu, "$1 ");
+      s = s.replace(/[()]/g, " ");
       s = s.replace(/\s+/g, " ").trim();
       if (!s) return "";
+
       return s
         .split(" ")
         .map(part => {
