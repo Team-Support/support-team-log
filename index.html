@@ -627,38 +627,35 @@
     // HỎI AI (BETA) — RÀNG BUỘC TÊN SELLER Ở ĐẦU CÂU
     // =========================================================================
     function parseSellerQuestion(rawInput) {
-      const match = rawInput.match(/^\s*([A-Za-z0-9_]+)\s*[-–—]\s*(.+)$/);
-      if (!match) {
-        return {
-          ok: false,
-          error: "Vui lòng nhập đúng định dạng: <TÊN_SELLER> - <Nội dung câu hỏi>
-Ví dụ: PV - người dùng không đăng nhập được"
-        };
-      }
+  const match = rawInput.match(/^\s*([A-Za-z0-9_]+)\s*[-–—]\s*(.+)$/);
+  if (!match) {
+    return {
+      ok: false,
+      error: "Vui lòng nhập đúng định dạng: <TÊN_SELLER> - <Nội dung câu hỏi>\nVí dụ: PV - người dùng không đăng nhập được"
+    };
+  }
 
-      const rawSeller = match[1].toUpperCase();
-      const normalizedSeller = SELLER_ALIASES[rawSeller];
-      const cleanQuestion = match[2].trim();
+  const rawSeller = match[1].toUpperCase();
+  const normalizedSeller = SELLER_ALIASES[rawSeller];
+  const cleanQuestion = match[2].trim();
 
-      if (!normalizedSeller) {
-        const validList = "CP, IPP, MAXTRUST, PV (PVU), SGC, SOI_BIEN, TAKA, TEKSHOP, VNPOST";
-        return {
-          ok: false,
-          error: `Không nhận diện được Seller "${rawSeller}".
-Các mã hợp lệ: ${validList}`
-        };
-      }
+  if (!normalizedSeller) {
+    const validList = "CP, IPP, MAXTRUST, PV (PVU), SGC, SOI_BIEN, TAKA, TEKSHOP, VNPOST";
+    return {
+      ok: false,
+      error: `Không nhận diện được Seller "${rawSeller}".\nCác mã hợp lệ: ${validList}`
+    };
+  }
 
-      if (!cleanQuestion) {
-        return {
-          ok: false,
-          error: "Bạn chưa nhập nội dung câu hỏi phía sau dấu '-'.
-Ví dụ: PV - người dùng không đăng nhập được"
-        };
-      }
+  if (!cleanQuestion) {
+    return {
+      ok: false,
+      error: "Bạn chưa nhập nội dung câu hỏi phía sau dấu '-'.\nVí dụ: PV - người dùng không đăng nhập được"
+    };
+  }
 
-      return { ok: true, seller: normalizedSeller, question: cleanQuestion };
-    }
+  return { ok: true, seller: normalizedSeller, question: cleanQuestion };
+}
 
     async function askGeminiAI() {
       const inputEl = document.getElementById("searchInput");
