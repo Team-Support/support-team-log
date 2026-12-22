@@ -4033,6 +4033,25 @@
       showToast(`✅ Đã xuất ${rows.length} case ra file ${fileName}`);
     };
 
+    function maskPhoneNumbers(text) {
+      return String(text || "").replace(
+        /(?<!\d)(?:\+?84|0)(?:[\s.\-]*\d){7,10}(?!\d)/g,
+        (match) => {
+          const digits = match.replace(/\D/g, "");
+          if (digits.length < 8) return match;
+          const tail = digits.slice(-3);
+          return `***${tail}`;
+        }
+      );
+    }
+
+    function maskSensitiveData(text) {
+      let s = maskPhoneNumbers(text);
+      // Che địa chỉ email cá nhân/nội bộ trước khi gửi lên Gemini API
+      s = s.replace(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/g, "***@***");
+      return s;
+    }
+
     function escapeHtml(str) {
       return String(str || "")
         .replace(/&/g, "&amp;")
@@ -4045,6 +4064,7 @@
     // TAB 3: HỎI AI (BETA) — GEMINI QUA APPS SCRIPT WEB APP
     // ==========================================
     const AI_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbwNQWK7T2EIq2d_yLsX5IAiEsKIj4LhG-3ZIs9YSovnWejjd9cnUDDaTO7EBl3URWwWrw/exec";
+    const AI_LOCAL_ONLY = false;
 
     const SELLER_ALIASES = {
       "PV": "PVU",
@@ -4275,15 +4295,15 @@
         seller: item.seller || targetSeller,
         module: item.module || "",
         outdated: Boolean(item.outdated === true || item.outdated === "true"),
-        symptom: trimText(item.symptom, 400),
-        cause: trimText(item.cause, 300),
-        rule: trimText(item.rule, 300),
-        checkGuide: trimText(item.checkGuide, 350),
-        solution: trimText(item.solution, 500),
-        rootCause: trimText(item.rootCause, 300),
-        tickets: trimText(item.tickets, 150),
-        contact: trimText(item.contact, 150),
-        notes: trimText(item.notes, 200)
+        symptom: trimText(maskSensitiveData(item.symptom), 400),
+        cause: trimText(maskSensitiveData(item.cause), 300),
+        rule: trimText(maskSensitiveData(item.rule), 300),
+        checkGuide: trimText(maskSensitiveData(item.checkGuide), 350),
+        solution: trimText(maskSensitiveData(item.solution), 500),
+        rootCause: trimText(maskSensitiveData(item.rootCause), 300),
+        tickets: trimText(maskSensitiveData(item.tickets), 150),
+        contact: trimText(maskSensitiveData(item.contact), 150),
+        notes: trimText(maskSensitiveData(item.notes), 200)
       }));
 
       // Hiển thị các case tham khảo ngay dưới khung trả lời
@@ -4321,6 +4341,27 @@
       titleEl.textContent = "✨ Hỏi AI (Beta) — " + targetSeller;
       textEl.textContent = "AI đang đọc " + topCasesPayload.length + " case của Seller " + targetSeller + " và tổng hợp phương án xử lý...";
 
+      if (AI_LOCAL_ONLY || !AI_WEB_APP_URL) {
+        const plan = synthesizeActionPlan(cleanQuestion, topMatched);
+        const rawLocalAnswer = plan
+          ? [
+              "1. Nguyên nhân / Rule",
+              maskPhoneNumbers(plan.causeText),
+              "2. Cách check lỗi",
+              maskPhoneNumbers(plan.checkText),
+              "3. Hướng xử lý đề xuất",
+              maskPhoneNumbers(plan.actionText),
+              plan.warnText ? "Lưu ý: " + maskPhoneNumbers(plan.warnText) : ""
+            ].filter(Boolean).join("\n\n")
+          : "Không có dữ liệu phù hợp để tổng hợp tại local.";
+
+        lastRawAiAnswer = rawLocalAnswer;
+        textEl.innerHTML = formatAiAnswerToHtml(rawLocalAnswer);
+        btn.disabled = false;
+        btn.textContent = "✨ Hỏi AI (Beta)";
+        return;
+      }
+
       const controller = new AbortController();
       const timeoutId = setTimeout(() => controller.abort(), 20000);
 
@@ -4330,7 +4371,7 @@
           headers: { "Content-Type": "text/plain;charset=utf-8" },
           signal: controller.signal,
           body: JSON.stringify({
-            question: "[Seller: " + targetSeller + "] " + cleanQuestion,
+            question: "[Seller: " + targetSeller + "] " + maskSensitiveData(cleanQuestion),
             cases: topCasesPayload
           })
         });
