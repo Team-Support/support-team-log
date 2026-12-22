@@ -1151,6 +1151,17 @@
       display: none;
       z-index: 200;
     }
+
+    /* FOOTER */
+    .app-footer {
+      text-align: center;
+      padding: 16px 20px;
+      margin-top: 24px;
+      font-size: 12.5px;
+      color: var(--muted);
+      border-top: 1px solid var(--border);
+    }
+
     .hidden { display: none !important; }
   </style>
 </head>
@@ -1447,6 +1458,7 @@
         <div id="aiContextCardsContainer"></div>
       </div>
     </div>
+    <footer class="app-footer">Knowledge Base Team Support © 2.0.0-2026</footer>
   </div>
 
   <!-- MODAL 1: XEM CHI TIẾT CASE -->
@@ -2094,7 +2106,7 @@
     function normalizeRoleValue(rawRole) {
       const r = String(rawRole || "").trim().toLowerCase();
       if (r === "admin" || r === "editor" || r === "viewer") return r;
-      return "guest";
+      return "viewer";
     }
 
     function isGuestUser() {
@@ -2233,7 +2245,7 @@
         if (!existingSnap.exists()) {
           await set(ref(db, `allowed_users/${userKey}`), {
             email: cred.user.email.toLowerCase(),
-            role: "pending",
+            role: "viewer",
             addedAt: Date.now()
           });
         }
@@ -2596,10 +2608,10 @@
 
           await set(userRef, {
             email: user.email.toLowerCase(),
-            role: "pending",
+            role: "viewer",
             addedAt: Date.now()
           });
-          currentRole = "guest";
+          currentRole = "viewer";
           existedOnLogin = true;
         } else {
           currentRole = normalizeRoleValue(userSnap.val().role);
@@ -2624,7 +2636,7 @@
             return;
           }
 
-          const liveRole = liveSnap.exists() ? normalizeRoleValue(liveSnap.val().role) : "guest";
+          const liveRole = liveSnap.exists() ? normalizeRoleValue(liveSnap.val().role) : "viewer";
           if (liveRole !== currentRole) {
             currentRole = liveRole;
             enterAppWithCurrentRole();
@@ -2677,7 +2689,7 @@
         roleTagEl.className = "role-tag";
       }
 
-      document.getElementById("guestNoticeBanner").classList.toggle("hidden", !guest);
+      document.getElementById("guestNoticeBanner").classList.add("hidden");
       const isAdminRole = !guest && currentRole === "admin";
       document.getElementById("btnAdminPanel").classList.toggle("hidden", !isAdminRole);
       const presenceWidgetEl = document.getElementById("presenceWidget");
@@ -2696,16 +2708,7 @@
       const hintEl = document.getElementById("logHintText");
       if (hintEl) hintEl.classList.toggle("hidden", !canEdit);
 
-      if (guest) {
-        detachDataListeners();
-        allIssues = [];
-        sellersList = [];
-        document.getElementById("totalBadgeCount").textContent = "0";
-        renderSellerBar();
-        updateFilterDropdowns();
-        refreshCurrentTabView();
-        return;
-      }
+
 
       if (!dataListenersAttached) {
         dataListenersAttached = true;
@@ -3220,8 +3223,7 @@
       const container = document.getElementById("quickResultsContainer");
       const synonymBar = document.getElementById("synonymHintBar");
 
-      if (isGuestUser()) {
-        if (synonymBar) synonymBar.classList.add("hidden");
+      if (false) {
         container.innerHTML = `
           <div class="empty-search-state">
             <div style="font-size:32px; margin-bottom:8px;">🔒</div>
@@ -3861,9 +3863,6 @@
           rightControlsHtml = `
             <div style="display:flex; align-items:center; gap:6px;">
               <select class="role-select-inline" onchange="changeAllowedUserRole('${key}', '${escapeHtml(userEmail)}', this.value)">
-                <optgroup label="Chưa cấp quyền">
-                  <option value="pending" ${isGuest ? "selected" : ""}>Guest (Chưa cấp quyền)</option>
-                </optgroup>
                 <optgroup label="Phân quyền truy cập">
                   <option value="viewer" ${normalizedRole === "viewer" ? "selected" : ""}>Viewer (Chỉ xem)</option>
                   <option value="editor" ${normalizedRole === "editor" ? "selected" : ""}>Editor (Thêm/Sửa)</option>
@@ -4226,10 +4225,7 @@
     }
 
     window.askGeminiAI = async () => {
-      if (isGuestUser()) {
-        renderAiGuestState();
-        return;
-      }
+      
 
       const inputEl = document.getElementById("aiQuestionInput");
       const rawInput = (inputEl?.value || "").trim();
