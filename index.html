@@ -3968,7 +3968,7 @@
     // ==========================================
     // TAB 3: HỎI AI (BETA) — GEMINI QUA APPS SCRIPT WEB APP
     // ==========================================
-    const AI_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbwNQWK7T2EIq2d_yLsX5IAiEsKIj4LhG-3ZIs9YSovnWejjd9cnUDDaTO7EBl3URWwWrw/exec";
+    const AI_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbwNQWK7T2Elq2d_yLsX5IAiEsKlj4LhG-3ZIs9YSovnWejjd9cnUDDaTO7EBl3URWwWrw/exec";
 
     const SELLER_ALIASES = {
       "PV": "PVU",
@@ -4199,9 +4199,15 @@
         seller: item.seller || targetSeller,
         module: item.module || "",
         outdated: Boolean(item.outdated === true || item.outdated === "true"),
-        symptom: trimText(item.symptom, 300),
-        solution: trimText(item.solution, 400),
-        checkGuide: trimText(item.checkGuide, 300)
+        symptom: trimText(item.symptom, 400),
+        cause: trimText(item.cause, 300),
+        rule: trimText(item.rule, 300),
+        checkGuide: trimText(item.checkGuide, 350),
+        solution: trimText(item.solution, 500),
+        rootCause: trimText(item.rootCause, 300),
+        tickets: trimText(item.tickets, 150),
+        contact: trimText(item.contact, 150),
+        notes: trimText(item.notes, 200)
       }));
 
       // Hiển thị các case tham khảo ngay dưới khung trả lời
