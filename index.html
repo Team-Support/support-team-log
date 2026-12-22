@@ -971,7 +971,32 @@
       font-size: 14px;
       line-height: 1.65;
       color: var(--text-strong);
-      white-space: pre-wrap;
+    }
+    .ai-result-body .ai-heading {
+      font-weight: 700;
+      color: var(--primary);
+      margin-top: 12px;
+      margin-bottom: 4px;
+      font-size: 14.5px;
+    }
+    .ai-result-body .ai-heading:first-child { margin-top: 0; }
+    .ai-result-body .ai-para {
+      margin-bottom: 8px;
+    }
+    .ai-result-body .ai-list {
+      margin: 4px 0 10px 20px;
+      padding: 0;
+    }
+    .ai-result-body .ai-list li {
+      margin-bottom: 4px;
+    }
+    .ai-result-body code {
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      padding: 1px 5px;
+      border-radius: 4px;
+      font-size: 12.5px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
     }
 
     /* MODAL */
@@ -3943,7 +3968,7 @@
     // ==========================================
     // TAB 3: HỎI AI (BETA) — GEMINI QUA APPS SCRIPT WEB APP
     // ==========================================
-    const AI_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbwNQWK7T2EIq2d_yLsX5IAiEsKIj4LhG-3ZIs9YSovnWejjd9cnUDDaTO7EBl3URWwWrw/exec";
+    const AI_WEB_APP_URL = "https://script.google.com/a/macros/teko.vn/s/AKfycbydKdIhSCE5wPkLhQkUUbAL5uU2Ey-_wbhKSdrhm5um2gakPEicXZADYodaJpzvw3o/exec";
 
     const SELLER_ALIASES = {
       "PV": "PVU",
@@ -3968,11 +3993,95 @@
       }
     };
 
+    let lastRawAiAnswer = "";
+
+    function formatAiAnswerToHtml(rawText) {
+      const cleaned = String(rawText || "").replace(/\r\n/g, "\n").trim();
+      if (!cleaned) return "";
+
+      const formatInline = (str) => {
+        let s = escapeHtml(str);
+        // **bold** -> <strong>bold</strong>
+        s = s.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+        // *italic* -> <em>italic</em>
+        s = s.replace(/\*([^*]+)\*/g, "<em>$1</em>");
+        // `code` -> <code>code</code>
+        s = s.replace(/`([^`]+)`/g, "<code>$1</code>");
+        // Xóa mọi dấu sao * lẻ còn sót
+        s = s.replace(/\*/g, "");
+        return s;
+      };
+
+      const lines = cleaned.split("\n");
+      let html = "";
+      let inList = false;
+
+      const closeList = () => {
+        if (inList) {
+          html += "</ul>";
+          inList = false;
+        }
+      };
+
+      for (const rawLine of lines) {
+        const line = rawLine.trim();
+        if (!line) {
+          closeList();
+          continue;
+        }
+
+        // Tiêu đề dạng ###, ##, # hoặc "1. Tiêu đề:"
+        const headingMatch = line.match(/^#{1,4}\s+(.+)$/);
+        if (headingMatch) {
+          closeList();
+          html += `<div class="ai-heading">${formatInline(headingMatch[1])}</div>`;
+          continue;
+        }
+
+        // Gạch đầu dòng dạng *, -, •
+        const bulletMatch = line.match(/^[*\-•]\s+(.+)$/);
+        if (bulletMatch) {
+          if (!inList) {
+            html += `<ul class="ai-list">`;
+            inList = true;
+          }
+          html += `<li>${formatInline(bulletMatch[1])}</li>`;
+          continue;
+        }
+
+        // Danh sách số dạng 1. / 2. -> hiển thị rõ ràng
+        const numMatch = line.match(/^(\d+)[\.\)]\s+(.+)$/);
+        if (numMatch) {
+          closeList();
+          html += `<div class="ai-heading">${numMatch[1]}. ${formatInline(numMatch[2])}</div>`;
+          continue;
+        }
+
+        closeList();
+        html += `<div class="ai-para">${formatInline(line)}</div>`;
+      }
+
+      closeList();
+      return html;
+    }
+
+    function stripMarkdownForCopy(rawText) {
+      return String(rawText || "")
+        .replace(/^#{1,4}\s+/gm, "")
+        .replace(/\*\*/g, "")
+        .replace(/^\s*\*\s+/gm, "• ")
+        .replace(/\*/g, "")
+        .replace(/`/g, "")
+        .trim();
+    }
+
     window.copyAiAnswer = () => {
-      const text = document.getElementById("aiResultText")?.textContent || "";
+      const text = lastRawAiAnswer
+        ? stripMarkdownForCopy(lastRawAiAnswer)
+        : (document.getElementById("aiResultText")?.innerText || "");
       if (!text) return;
       navigator.clipboard.writeText(text);
-      showToast("✅ Đã copy câu trả lời của AI!");
+      showToast("✅ Đã copy câu trả lời sạch đẹp (không dấu *)!");
     };
 
     function parseSellerQuestion(rawInput) {
@@ -4078,16 +4187,21 @@
       scored.sort((a, b) => (b.score - a.score) || ((b.item._orderIndex || 0) - (a.item._orderIndex || 0)));
 
       const topMatched = scored.length > 0
-        ? scored.slice(0, 5)
-        : sellerIssues.slice(0, 5).map(item => ({ item, score: 0, pct: 0 }));
+        ? scored.slice(0, 3)
+        : sellerIssues.slice(0, 3).map(item => ({ item, score: 0, pct: 0 }));
+
+      const trimText = (s, max = 350) => {
+        const clean = String(s || "").replace(/\s+/g, " ").trim();
+        return clean.length > max ? clean.slice(0, max) + "..." : clean;
+      };
 
       const topCasesPayload = topMatched.map(({ item }) => ({
         seller: item.seller || targetSeller,
         module: item.module || "",
         outdated: Boolean(item.outdated === true || item.outdated === "true"),
-        symptom: item.symptom || "",
-        solution: item.solution || "",
-        checkGuide: item.checkGuide || ""
+        symptom: trimText(item.symptom, 300),
+        solution: trimText(item.solution, 400),
+        checkGuide: trimText(item.checkGuide, 300)
       }));
 
       // Hiển thị các case tham khảo ngay dưới khung trả lời
@@ -4125,25 +4239,45 @@
       titleEl.textContent = "✨ Hỏi AI (Beta) — " + targetSeller;
       textEl.textContent = "AI đang đọc " + topCasesPayload.length + " case của Seller " + targetSeller + " và tổng hợp phương án xử lý...";
 
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 20000);
+
       try {
         const res = await fetch(AI_WEB_APP_URL, {
           method: "POST",
           headers: { "Content-Type": "text/plain;charset=utf-8" },
+          signal: controller.signal,
           body: JSON.stringify({
             question: "[Seller: " + targetSeller + "] " + cleanQuestion,
             cases: topCasesPayload
           })
         });
 
+        clearTimeout(timeoutId);
+
+        if (!res.ok) {
+          textEl.textContent = "Lỗi kết nối máy chủ (HTTP " + res.status + "). Vui lòng kiểm tra lại URL Web App hoặc quyền truy cập.";
+          return;
+        }
+
         const data = await res.json();
         if (data.ok) {
-          textEl.textContent = data.answer || "AI không trả về nội dung.";
+          lastRawAiAnswer = data.answer || "";
+          textEl.innerHTML = lastRawAiAnswer
+            ? formatAiAnswerToHtml(lastRawAiAnswer)
+            : "AI không trả về nội dung.";
         } else {
+          lastRawAiAnswer = "";
           textEl.textContent = "Lỗi từ AI: " + (data.error || "Không rõ nguyên nhân");
         }
       } catch (err) {
-        textEl.textContent = "Không kết nối được tới Apps Script Web App: " + err.message;
+        if (err && err.name === "AbortError") {
+          textEl.textContent = "Quá thời gian chờ (20 giây). Apps Script hoặc Gemini API đang phản hồi chậm — bạn kiểm tra Nhật ký thực thi bên Apps Script hoặc thử bấm hỏi lại nhé.";
+        } else {
+          textEl.textContent = "Không kết nối được tới Apps Script Web App: " + (err?.message || err);
+        }
       } finally {
+        clearTimeout(timeoutId);
         btn.disabled = false;
         btn.textContent = "✨ Hỏi AI (Beta)";
       }
