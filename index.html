@@ -3911,8 +3911,6 @@
     };
 
     const APPS_SCRIPT_DELETE_USER_URL = "https://script.google.com/macros/s/AKfycbwhv6gpqzaMetPLwBAKtMtYJ65Mp3FgixAo-Wc_ZPjt2W4-Y2klWiXzpjra14hro8aHwQ/exec";
-    const DELETE_USER_SECRET = "TEKO_KB_DELETE_2026";
-
     window.removeAllowedUser = async (key, email = "") => {
       if (isSuperAdminEmail(email) || SUPER_ADMIN_EMAILS.some(adminEmail => key === emailToKey(adminEmail))) {
         alert("⛔ Không thể xóa tài khoản Admin gốc!");
@@ -3934,7 +3932,7 @@
             method: "POST",
             mode: "no-cors",
             headers: { "Content-Type": "text/plain" },
-            body: JSON.stringify({ secret: DELETE_USER_SECRET, email: cleanEmail })
+            body: JSON.stringify({ email: cleanEmail })
           }).catch(err => console.warn("Lỗi gọi webhook xóa Auth:", err));
         }
         showToast(`🗑️ Đã xóa hoàn toàn tài khoản ${cleanEmail}`);
