@@ -1,3795 +1,793 @@
 <!DOCTYPE html>
-<html lang="vi">
+<html lang="vi" data-theme="light">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#1e293b" />
-  <title>Support Team Log — Tra cứu Nghiệp vụ & Case Nội bộ</title>
-  <link rel="manifest" href='data:application/manifest+json,{"name":"Support Team Log","short_name":"Team Log","start_url":".","display":"standalone","background_color":"#f8fafc","theme_color":"#1e293b","icons":[{"src":"data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2220%22 fill=%22%232563eb%22/><text x=%2250%22 y=%2268%22 font-size=%2255%22 text-anchor=%22middle%22 fill=%22white%22 font-family=%22sans-serif%22 font-weight=%22bold%22>KB</text></svg>","sizes":"192x192","type":"image/svg+xml"}]}' />
-  <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
+  <title>Support Team Log — Tra cứu Nghiệp vụ &amp; Case Nội bộ</title>
+  <!-- SheetJS for Excel export -->
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <style>
     :root {
-      --bg: #f1f5f9;
+      --bg: #f4f6fb;
       --surface: #ffffff;
-      --surface-soft: #f8fafc;
-      --surface-muted: #f1f5f9;
-      --surface-hover: #f8fafc;
+      --surface-2: #f8fafc;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --text-muted: #64748b;
       --primary: #2563eb;
       --primary-hover: #1d4ed8;
-      --dark: #0f172a;
-      --text: #1e293b;
-      --text-strong: #0f172a;
-      --text-secondary: #334155;
-      --muted: #64748b;
-      --border: #e2e8f0;
-      --input-border: #cbd5e1;
-      --success: #16a34a;
-      --warning: #d97706;
+      --ai-1: #4f46e5;
+      --ai-2: #7c3aed;
       --danger: #dc2626;
-      --radius: 8px;
-      --chip-bg: #f1f5f9;
-      --chip-hover: #e2e8f0;
-      --chip-active-bg: #dbeafe;
-      --chip-active-border: #93c5fd;
-      --badge-seller-bg: #e0e7ff;
-      --badge-seller-text: #3730a3;
-      --badge-menu-bg: #f3e8ff;
-      --badge-menu-text: #6b21a8;
-      --badge-img-bg: #e0f2fe;
-      --badge-img-text: #0369a1;
-      --badge-match-bg: #dcfce7;
-      --badge-match-text: #166534;
-      --outdated-bg: #fffbeb;
-      --outdated-hover: #fef3c7;
-      --outdated-border: #f59e0b;
-      --mark-bg: #fef08a;
+      --danger-bg: #fee2e2;
+      --success: #16a34a;
+      --success-bg: #dcfce7;
+      --warn: #d97706;
+      --warn-bg: #fef3c7;
+      --shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+      --radius: 12px;
     }
 
-    body.dark-theme {
+    [data-theme="dark"] {
       --bg: #0b1120;
       --surface: #111827;
-      --surface-soft: #0f172a;
-      --surface-muted: #1e293b;
-      --surface-hover: #1a2436;
+      --surface-2: #1e293b;
+      --border: #334155;
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
       --primary: #3b82f6;
       --primary-hover: #2563eb;
-      --dark: #090d16;
-      --text: #e2e8f0;
-      --text-strong: #f8fafc;
-      --text-secondary: #cbd5e1;
-      --muted: #94a3b8;
-      --border: #334155;
-      --input-border: #475569;
-      --success: #22c55e;
-      --warning: #f59e0b;
-      --danger: #ef4444;
-      --chip-bg: #1e293b;
-      --chip-hover: #2d3b52;
-      --chip-active-bg: rgba(59, 130, 246, 0.22);
-      --chip-active-border: #60a5fa;
-      --badge-seller-bg: rgba(99, 102, 241, 0.22);
-      --badge-seller-text: #a5b4fc;
-      --badge-menu-bg: rgba(168, 85, 247, 0.22);
-      --badge-menu-text: #d8b4fe;
-      --badge-img-bg: rgba(14, 165, 233, 0.22);
-      --badge-img-text: #7dd3fc;
-      --badge-match-bg: rgba(34, 197, 94, 0.2);
-      --badge-match-text: #86efac;
-      --outdated-bg: rgba(245, 158, 11, 0.12);
-      --outdated-hover: rgba(245, 158, 11, 0.18);
-      --outdated-border: #d97706;
-      --mark-bg: #eab308;
+      --danger-bg: rgba(220, 38, 38, 0.2);
+      --success-bg: rgba(22, 163, 74, 0.2);
+      --warn-bg: rgba(217, 119, 6, 0.2);
+      --shadow: 0 4px 20px rgba(0, 0, 0, 0.35);
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
       background: var(--bg);
       color: var(--text);
-      font-size: 14px;
       line-height: 1.5;
-      transition: background 0.18s ease, color 0.18s ease;
-    }
-    button, input, select, textarea { font-family: inherit; font-size: 13.5px; }
-    button { cursor: pointer; border: none; border-radius: 6px; transition: 0.15s; }
-    mark { background: var(--mark-bg); color: #0f172a; padding: 0 2px; border-radius: 3px; font-weight: 600; }
-    del.strike-text { color: var(--muted); text-decoration: line-through; background: var(--surface-muted); padding: 0 3px; border-radius: 3px; }
-
-    /* AUTH SCREEN */
-    .center-screen {
       min-height: 100vh;
+    }
+
+    /* Loading screen (anti-flicker on F5) */
+    #loadingScreen {
+      position: fixed;
+      inset: 0;
+      background: var(--bg);
       display: flex;
+      flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 24px 16px;
+      z-index: 9999;
+      gap: 12px;
     }
-    .auth-card {
+    .spinner {
+      width: 36px;
+      height: 36px;
+      border: 4px solid var(--border);
+      border-top-color: var(--primary);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* Header */
+    header {
       background: var(--surface);
-      padding: 36px 34px;
-      border-radius: 14px;
-      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.08);
-      max-width: 470px;
-      width: 100%;
-      text-align: left;
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      box-shadow: var(--shadow);
+    }
+    .header-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--primary), var(--ai-2));
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      font-size: 16px;
+    }
+    .brand h1 { font-size: 17px; font-weight: 700; }
+    .brand p { font-size: 12px; color: var(--text-muted); }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 8px;
       border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
     }
-    .auth-header-title {
-      font-size: 28px;
-      font-weight: 800;
-      color: var(--text-strong);
-      letter-spacing: -0.02em;
-      margin-bottom: 6px;
+    .btn:hover { filter: brightness(0.96); }
+    .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
     }
-    .auth-header-subtitle {
-      color: var(--muted);
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-success {
+      background: var(--success);
+      border-color: var(--success);
+      color: #fff;
+    }
+
+    .ai-ask-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 10px 16px;
+      border: none;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--ai-1), var(--ai-2));
+      color: #fff;
+      font-weight: 600;
       font-size: 14px;
-      margin-bottom: 24px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: opacity 0.2s ease, transform 0.1s ease;
     }
-    .auth-form-stack {
+    .ai-ask-btn:hover { opacity: 0.92; }
+    .ai-ask-btn:active { transform: scale(0.98); }
+    .ai-ask-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    /* Main Layout */
+    main {
+      max-width: 1280px;
+      margin: 20px auto;
+      padding: 0 20px 40px;
       display: flex;
       flex-direction: column;
       gap: 16px;
     }
-    .auth-field label {
-      display: block;
-      font-weight: 700;
-      font-size: 13.5px;
-      color: var(--text-strong);
-      margin-bottom: 6px;
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
     }
-    .required-star { color: var(--danger); margin-left: 2px; }
-    .auth-input {
+
+    .section-title {
+      font-size: 14px;
+      font-weight: 700;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .beta-tag {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--warn-bg);
+      color: var(--warn);
+    }
+
+    /* Search Bar */
+    .search-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .search-input-wrap {
+      flex: 1;
+      min-width: 240px;
+      position: relative;
+    }
+    #searchInput {
       width: 100%;
       padding: 11px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
       font-size: 14px;
-      border: 1px solid var(--input-border);
-      border-radius: 8px;
       outline: none;
-      background: var(--surface);
-      color: var(--text);
-      transition: border-color 0.15s, box-shadow 0.15s;
+      transition: border-color 0.15s;
     }
-    .auth-input:focus {
-      border-color: var(--primary);
-      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
-    }
-    .password-wrap {
-      position: relative;
-      display: flex;
-      align-items: center;
-    }
-    .password-wrap .auth-input { padding-right: 42px; }
-    .toggle-pass-btn {
-      position: absolute;
-      right: 10px;
-      top: 50%;
-      transform: translateY(-50%);
-      background: transparent;
-      color: var(--muted);
-      padding: 4px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      border-radius: 6px;
-    }
-    .toggle-pass-btn:hover { color: var(--text-strong); background: var(--surface-muted); }
-    .auth-options-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      font-size: 13.5px;
-      margin-top: -2px;
-    }
-    .remember-label {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      cursor: pointer;
-      color: var(--text);
-      user-select: none;
-    }
-    .remember-label input[type="checkbox"] {
-      width: 16px;
-      height: 16px;
-      accent-color: var(--primary);
-      cursor: pointer;
-    }
-    .auth-link-action {
-      background: transparent;
-      color: var(--primary);
-      font-weight: 700;
-      font-size: 13.5px;
-      padding: 0;
-    }
-    .auth-link-action:hover { text-decoration: underline; }
-    .btn-auth-submit {
-      width: 100%;
-      padding: 12px 16px;
-      background: var(--primary);
-      color: #fff;
-      font-weight: 700;
-      font-size: 15px;
-      border-radius: 8px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      margin-top: 2px;
-    }
-    .btn-auth-submit:hover { background: var(--primary-hover); }
-    .btn-auth-submit:disabled { opacity: 0.7; cursor: not-allowed; }
-    .auth-divider {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-      margin: 22px 0;
-      color: var(--muted);
+    #searchInput:focus { border-color: var(--primary); }
+
+    .search-hint {
+      margin-top: 8px;
       font-size: 12.5px;
-      font-weight: 600;
-      letter-spacing: 0.04em;
+      color: var(--text-muted);
     }
-    .auth-divider::before, .auth-divider::after {
-      content: "";
-      flex: 1;
-      height: 1px;
-      background: var(--border);
-    }
-    .btn-google-outline {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 10px;
-      width: 100%;
-      padding: 11px 16px;
-      background: var(--surface);
-      border: 1px solid var(--input-border);
-      color: var(--text-strong);
-      font-weight: 600;
-      font-size: 14px;
-      border-radius: 8px;
-    }
-    .btn-google-outline:hover { background: var(--surface-hover); border-color: var(--primary); }
-    .btn-google-outline:disabled { opacity: 0.7; cursor: not-allowed; }
-    .auth-footer-switch {
-      text-align: center;
-      margin-top: 22px;
-      font-size: 14px;
-      color: var(--text-secondary);
+    .search-hint code {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      padding: 1px 6px;
+      border-radius: 5px;
+      font-size: 12px;
+      color: var(--text);
     }
 
-    header {
-      background: var(--dark);
-      color: #fff;
-      padding: 10px 20px;
+    .filters-row {
+      margin-top: 12px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: 10px;
       flex-wrap: wrap;
-      position: sticky;
-      top: 0;
-      z-index: 50;
-      border-bottom: 1px solid rgba(148, 163, 184, 0.16);
     }
-    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 16px; }
-    .brand-badge { background: var(--primary); padding: 3px 8px; border-radius: 5px; font-size: 12px; color: #fff; }
-    .header-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-    /* PRESENCE WIDGET (CHỈ HIỆN VỚI ADMIN) */
-    .presence-widget {
-      position: relative;
-      display: inline-flex;
-      align-items: center;
+    .seller-pills {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
     }
-    .presence-btn {
-      background: rgba(16, 185, 129, 0.16);
-      color: #a7f3d0;
-      border: 1px solid rgba(52, 211, 153, 0.35);
+    .pill {
       padding: 5px 11px;
-      border-radius: 20px;
-      font-size: 12.5px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text-muted);
+      font-size: 12px;
       font-weight: 600;
-      display: inline-flex;
+      cursor: pointer;
+    }
+    .pill.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    .toggle-old {
+      display: flex;
       align-items: center;
-      gap: 7px;
-      white-space: nowrap;
+      gap: 6px;
+      font-size: 13px;
+      color: var(--text-muted);
+      cursor: pointer;
     }
-    .presence-btn:hover {
-      background: rgba(16, 185, 129, 0.28);
+
+    /* AI Result Box */
+    .ai-result-box {
+      margin-top: 14px;
+      padding: 16px;
+      border-radius: 10px;
+      border: 1px solid #c7d2fe;
+      background: #eef2ff;
+      color: #1e1b4b;
+      font-size: 14px;
+      line-height: 1.65;
+      white-space: pre-wrap;
+      display: none;
     }
-    .presence-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: #34d399;
-      box-shadow: 0 0 0 3px rgba(52, 211, 153, 0.25);
-      display: inline-block;
+    [data-theme="dark"] .ai-result-box {
+      background: rgba(79, 70, 229, 0.16);
+      border-color: rgba(129, 140, 248, 0.4);
+      color: #e0e7ff;
     }
-    .presence-dropdown {
-      position: absolute;
-      top: calc(100% + 8px);
-      right: 0;
-      width: 310px;
-      background: var(--surface);
-      color: var(--text);
+    .ai-box-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+      font-weight: 700;
+      font-size: 13px;
+      color: var(--ai-1);
+    }
+    [data-theme="dark"] .ai-box-header { color: #a5b4fc; }
+
+    /* Table */
+    .table-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      font-size: 13px;
+      color: var(--text-muted);
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .table-wrap {
+      overflow-x: auto;
       border: 1px solid var(--border);
       border-radius: 10px;
-      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.28);
-      z-index: 120;
-      overflow: hidden;
-    }
-    .presence-dd-header {
-      padding: 10px 14px;
-      border-bottom: 1px solid var(--border);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      background: var(--surface-soft);
-      font-size: 12.5px;
-      font-weight: 700;
-      color: var(--text-strong);
-    }
-    .presence-dd-badge {
-      font-size: 11px;
-      font-weight: 700;
-      padding: 2px 8px;
-      border-radius: 12px;
-      background: rgba(16, 185, 129, 0.16);
-      color: var(--success);
-    }
-    .presence-list {
-      max-height: 280px;
-      overflow-y: auto;
-    }
-    .presence-item {
-      padding: 9px 14px;
-      border-bottom: 1px solid var(--border);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      font-size: 12.5px;
-    }
-    .presence-item:last-child { border-bottom: none; }
-    .presence-item-name {
-      font-weight: 600;
-      color: var(--text-strong);
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-    .presence-item-email {
-      font-size: 11px;
-      color: var(--muted);
-      margin-top: 2px;
-    }
-    .presence-item-time {
-      font-size: 11px;
-      color: var(--muted);
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      white-space: nowrap;
-    }
-
-    .user-pill {
-      background: rgba(255,255,255,0.1);
-      padding: 4px 10px;
-      border-radius: 20px;
-      font-size: 12.5px;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-    .role-tag {
-      background: #38bdf8;
-      color: #0f172a;
-      font-weight: 700;
-      padding: 1px 6px;
-      border-radius: 4px;
-      font-size: 11px;
-      text-transform: uppercase;
-    }
-    .role-tag-super {
-      background: #f59e0b;
-      color: #0f172a;
-      font-weight: 800;
-      padding: 1px 6px;
-      border-radius: 4px;
-      font-size: 11px;
-      text-transform: uppercase;
-    }
-    .role-tag-guest {
-      background: #e2e8f0;
-      color: #334155;
-      font-weight: 800;
-      padding: 1px 6px;
-      border-radius: 4px;
-      font-size: 11px;
-      text-transform: uppercase;
-      border: 1px solid #94a3b8;
-    }
-
-    .guest-notice-banner {
-      background: var(--outdated-bg);
-      border: 1px solid var(--outdated-border);
-      color: var(--text-strong);
-      padding: 12px 16px;
-      border-radius: var(--radius);
-      margin-bottom: 14px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      flex-wrap: wrap;
-      font-size: 13.5px;
-    }
-
-    .btn { padding: 7px 12px; font-weight: 500; display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
-    .btn-primary { background: var(--primary); color: #fff; }
-    .btn-primary:hover { background: var(--primary-hover); }
-    .btn-success { background: var(--success); color: #fff; }
-    .btn-success:hover { opacity: 0.9; }
-    .btn-warning { background: rgba(245, 158, 11, 0.18); color: var(--warning); border: 1px solid rgba(245, 158, 11, 0.45); }
-    .btn-warning:hover { background: rgba(245, 158, 11, 0.28); }
-    .btn-outline { background: var(--surface); border: 1px solid var(--border); color: var(--text); }
-    .btn-outline:hover { background: var(--surface-hover); }
-    .btn-dark-outline { background: rgba(255,255,255,0.12); color: #fff; }
-    .btn-dark-outline:hover { background: rgba(255,255,255,0.22); }
-    .btn-danger { background: rgba(239, 68, 68, 0.16); color: var(--danger); }
-    .btn-danger:hover { background: rgba(239, 68, 68, 0.26); }
-    .btn-danger-solid { background: var(--danger); color: #fff; font-weight: 600; }
-    .btn-danger-solid:hover { opacity: 0.9; }
-    .btn-sm { padding: 4px 8px; font-size: 12px; }
-
-    .container { max-width: 1760px; margin: 0 auto; padding: 16px 20px; }
-
-    .top-nav-card {
-      background: var(--surface);
-      padding: 12px 16px;
-      border-radius: var(--radius);
-      border: 1px solid var(--border);
-      margin-bottom: 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-    .nav-header-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 12px;
-      border-bottom: 1px solid var(--border);
-      padding-bottom: 10px;
-    }
-    .mode-tabs {
-      display: flex;
-      gap: 8px;
-      background: var(--surface-muted);
-      padding: 4px;
-      border-radius: 8px;
-    }
-    .mode-tab {
-      padding: 7px 16px;
-      border-radius: 6px;
-      font-weight: 600;
-      color: var(--muted);
-      background: transparent;
-      font-size: 13.5px;
-    }
-    .mode-tab:hover { color: var(--text-strong); }
-    .mode-tab.active {
-      background: var(--surface);
-      color: var(--primary);
-      box-shadow: 0 1px 4px rgba(0,0,0,0.08);
-    }
-
-    .seller-bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .seller-label { font-weight: 600; color: var(--muted); font-size: 12.5px; text-transform: uppercase; margin-right: 4px; }
-    .seller-chip {
-      padding: 4px 12px;
-      border-radius: 20px;
-      background: var(--chip-bg);
-      color: var(--text);
-      font-weight: 600;
-      font-size: 12.5px;
-      border: 1px solid transparent;
-    }
-    .seller-chip:hover { background: var(--chip-hover); }
-    .seller-chip.active {
-      background: var(--chip-active-bg);
-      color: var(--primary);
-      border-color: var(--chip-active-border);
-    }
-
-    .input-box {
-      width: 100%;
-      padding: 8px 12px;
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      outline: none;
-      background: var(--surface);
-      color: var(--text);
-    }
-    .input-box:focus { border-color: var(--primary); box-shadow: 0 0 0 2px rgba(37,99,235,0.15); }
-
-    .clearable-wrap { position: relative; display: flex; align-items: center; width: 100%; }
-    .clearable-wrap .input-box { padding-right: 34px; }
-    .clear-inside-btn {
-      position: absolute;
-      right: 8px;
-      top: 50%;
-      transform: translateY(-50%);
-      width: 22px;
-      height: 22px;
-      border-radius: 50%;
-      background: var(--surface-muted);
-      color: var(--muted);
-      font-size: 12px;
-      font-weight: 700;
-      display: none;
-      align-items: center;
-      justify-content: center;
-      line-height: 1;
-    }
-    .clear-inside-btn:hover { background: var(--danger); color: #fff; }
-    .clear-inside-btn.visible { display: inline-flex; }
-
-    /* TAB 1: TRA CỨU NHANH & TỔNG HỢP PHƯƠNG ÁN */
-    .quick-search-hero {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 20px;
-      margin-bottom: 14px;
-    }
-    .quick-search-grid {
-      display: grid;
-      grid-template-columns: 1fr minmax(215px, 235px) minmax(215px, 235px) minmax(205px, 225px) auto;
-      gap: 10px;
-      align-items: center;
-    }
-    @media (max-width: 1250px) { .quick-search-grid { grid-template-columns: 1fr 1fr; } }
-    @media (max-width: 650px) { .quick-search-grid { grid-template-columns: 1fr; } }
-    .quick-input {
-      padding: 11px 38px 11px 14px;
-      font-size: 15px;
-      border: 2px solid var(--input-border);
-    }
-    .quick-input:focus { border-color: var(--primary); }
-
-    .synthesis-box {
-      background: var(--surface);
-      border: 1px solid var(--chip-active-border);
-      border-left: 5px solid var(--primary);
-      border-radius: var(--radius);
-      padding: 16px 18px;
-      margin-bottom: 16px;
-      box-shadow: 0 4px 14px rgba(37, 99, 235, 0.06);
-    }
-    .synthesis-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-      margin-bottom: 12px;
-      padding-bottom: 10px;
-      border-bottom: 1px solid var(--border);
-    }
-    .synthesis-title {
-      font-size: 15.5px;
-      font-weight: 800;
-      color: var(--primary);
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-    .synthesis-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
-      gap: 10px;
-    }
-    .synthesis-step {
-      background: var(--surface-soft);
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      padding: 10px 12px;
-    }
-    .synthesis-step-label {
-      font-size: 11.5px;
-      font-weight: 700;
-      text-transform: uppercase;
-      color: var(--primary);
-      margin-bottom: 4px;
-    }
-    .synthesis-step-text {
-      font-size: 13.5px;
-      color: var(--text-strong);
-      white-space: pre-wrap;
-    }
-    .synthesis-warn {
-      margin-top: 10px;
-      padding: 8px 12px;
-      background: var(--outdated-bg);
-      border: 1px solid var(--outdated-border);
-      border-radius: 6px;
-      font-size: 12.5px;
-      color: var(--warning);
-      font-weight: 600;
-    }
-    .synonym-tag-bar {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex-wrap: wrap;
-      margin-top: 10px;
-      font-size: 12px;
-      color: var(--muted);
-    }
-    .synonym-chip {
-      background: var(--surface-muted);
-      color: var(--text-secondary);
-      padding: 2px 8px;
-      border-radius: 12px;
-      font-size: 11.5px;
-      border: 1px solid var(--border);
-    }
-
-    .empty-search-state { text-align: center; padding: 36px 20px; color: var(--muted); }
-    .module-suggestions {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: 8px;
-      margin-top: 14px;
-      max-width: 900px;
-      margin-left: auto;
-      margin-right: auto;
-    }
-    .suggestion-pill {
-      background: var(--surface-soft);
-      border: 1px solid var(--border);
-      padding: 5px 12px;
-      border-radius: 20px;
-      font-size: 12.5px;
-      color: var(--text);
-    }
-    .suggestion-pill:hover { background: var(--chip-active-bg); border-color: var(--chip-active-border); color: var(--primary); }
-
-    .result-cards { display: flex; flex-direction: column; gap: 10px; }
-    .result-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 14px 16px;
-      cursor: pointer;
-      transition: 0.12s;
-    }
-    .result-card:hover { border-color: var(--primary); box-shadow: 0 4px 12px rgba(37,99,235,0.08); }
-    .result-card.is-outdated-card { border-left: 4px solid var(--outdated-border); background: var(--outdated-bg); }
-    .result-card.is-outdated-card .result-card-title,
-    .result-card.is-outdated-card .result-card-body {
-      text-decoration: line-through;
-      color: var(--muted);
-    }
-    .result-card-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      margin-bottom: 6px;
-      flex-wrap: wrap;
-    }
-    .match-badge {
-      background: var(--badge-match-bg);
-      color: var(--badge-match-text);
-      font-weight: 700;
-      font-size: 11.5px;
-      padding: 2px 8px;
-      border-radius: 12px;
-    }
-    .author-badge {
-      background: var(--surface-muted);
-      color: var(--text-secondary);
-      font-size: 12px;
-      padding: 2px 8px;
-      border-radius: 4px;
-      font-weight: 500;
-    }
-    .menu-badge {
-      background: var(--badge-menu-bg);
-      color: var(--badge-menu-text);
-      font-size: 11.5px;
-      padding: 2px 7px;
-      border-radius: 4px;
-      font-weight: 600;
-    }
-    .img-count-badge {
-      background: var(--badge-img-bg);
-      color: var(--badge-img-text);
-      font-size: 11.5px;
-      padding: 2px 7px;
-      border-radius: 4px;
-      font-weight: 600;
-    }
-    .result-card-title { font-weight: 600; font-size: 15px; color: var(--text-strong); margin-bottom: 6px; }
-    .result-card-body {
-      font-size: 13.5px;
-      color: var(--text-secondary);
-      background: var(--surface-soft);
-      padding: 10px 12px;
-      border-radius: 6px;
-      white-space: pre-wrap;
-      max-height: 115px;
-      overflow: hidden;
-    }
-
-    /* TAB 2: BẢNG NHẬT KÝ TOÀN BỘ */
-    .log-filter-bar {
-      background: var(--surface);
-      padding: 12px 16px;
-      border-radius: var(--radius);
-      border: 1px solid var(--border);
-      margin-bottom: 12px;
-      display: grid;
-      grid-template-columns: minmax(180px, 1fr) minmax(195px, 215px) minmax(195px, 215px) minmax(185px, 205px) minmax(150px, 165px) minmax(185px, 205px) auto;
-      gap: 8px;
-      align-items: center;
-    }
-    @media (max-width: 1500px) { .log-filter-bar { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
-    @media (max-width: 900px) { .log-filter-bar { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-    @media (max-width: 650px) { .log-filter-bar { grid-template-columns: 1fr; } }
-
-    .table-wrap {
-      background: var(--surface);
-      border-radius: var(--radius);
-      border: 1px solid var(--border);
-      overflow-x: auto;
     }
     table {
       width: 100%;
-      min-width: 1560px;
-      table-layout: fixed;
       border-collapse: collapse;
-      text-align: left;
-    }
-    thead th {
-      background: var(--surface-soft);
-      padding: 10px 10px;
-      font-size: 11.5px;
-      text-transform: uppercase;
-      color: var(--muted);
-      border-bottom: 1px solid var(--border);
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-    tbody tr { border-bottom: 1px solid var(--border); cursor: pointer; transition: background 0.1s; }
-    tbody tr:hover { background: var(--surface-hover); }
-    tbody tr.row-outdated { background: var(--outdated-bg); }
-    tbody tr.row-outdated:hover { background: var(--outdated-hover); }
-    tbody tr.row-outdated td.strike-row-cell { text-decoration: line-through; color: var(--muted); }
-    tbody td {
-      padding: 10px 10px;
-      vertical-align: top;
-      word-wrap: break-word;
-      overflow-wrap: break-word;
+      min-width: 780px;
       font-size: 13.5px;
     }
-    .badge-seller {
-      display: inline-block;
-      background: var(--badge-seller-bg);
-      color: var(--badge-seller-text);
+    th, td {
+      padding: 11px 12px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      vertical-align: top;
+    }
+    th {
+      background: var(--surface-2);
       font-weight: 700;
-      padding: 2px 6px;
-      border-radius: 4px;
+      font-size: 12.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--text-muted);
+    }
+    tr:last-child td { border-bottom: none; }
+    tr.is-old td { opacity: 0.72; }
+    tr.is-old .symptom-text { text-decoration: line-through; }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
       font-size: 11px;
+      font-weight: 700;
+    }
+    .badge-seller {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
     }
     .badge-old {
-      display: inline-block;
-      background: rgba(245, 158, 11, 0.2);
-      color: var(--warning);
-      border: 1px solid rgba(245, 158, 11, 0.45);
-      font-weight: 700;
-      padding: 1px 6px;
-      border-radius: 4px;
-      font-size: 10.5px;
-      margin-top: 2px;
-    }
-    .cell-module { font-weight: 600; color: var(--text-strong); }
-    .clamp-3 {
-      display: -webkit-box;
-      -webkit-line-clamp: 3;
-      -webkit-box-orient: vertical;
-      overflow: hidden;
-    }
-    .cell-symptom { font-weight: 500; color: var(--text-strong); }
-    .cell-solution { color: var(--text-secondary); }
-    .cell-meta { font-size: 12.5px; color: var(--muted); }
-    .doc-link-btn { color: var(--primary); text-decoration: none; font-weight: 500; display: inline-flex; align-items: center; gap: 4px; }
-    .doc-link-btn:hover { text-decoration: underline; }
-    .cell-actions { display: flex; flex-direction: column; gap: 4px; align-items: stretch; }
-    .cell-actions .btn-sm { justify-content: center; width: 100%; }
-
-    .table-img-list { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
-    .table-thumb-img {
-      width: 44px;
-      height: 44px;
-      object-fit: cover;
-      border-radius: 5px;
-      border: 1px solid var(--border);
-      cursor: zoom-in;
-      background: var(--surface-muted);
-      transition: transform 0.12s, border-color 0.12s;
-    }
-    .table-thumb-img:hover { transform: scale(1.06); border-color: var(--primary); }
-    .table-img-more {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      height: 26px;
-      padding: 0 7px;
-      border-radius: 5px;
-      background: var(--badge-img-bg);
-      color: var(--badge-img-text);
-      font-size: 11px;
-      font-weight: 700;
+      background: var(--danger-bg);
+      color: var(--danger);
+      margin-left: 4px;
     }
 
-    .pagination-bar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 12px 16px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-top: none;
-      border-radius: 0 0 var(--radius) var(--radius);
-      flex-wrap: wrap;
-      gap: 10px;
-    }
-    .page-numbers { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
-    .page-btn {
-      min-width: 32px;
-      height: 30px;
-      padding: 0 8px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--text);
-      font-size: 12.5px;
-      font-weight: 600;
-      border-radius: 6px;
-    }
-    .page-btn:hover { background: var(--surface-muted); }
-    .page-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
-    .page-btn.view-all-btn {
-      margin-left: 6px;
-      background: var(--chip-active-bg);
+    a.doc-link {
       color: var(--primary);
-      border-color: var(--chip-active-border);
+      text-decoration: none;
+      font-weight: 600;
     }
-    .page-btn.view-all-btn.active { background: var(--primary); color: #fff; }
+    a.doc-link:hover { text-decoration: underline; }
 
-    /* MODAL */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(15,23,42,0.6);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      z-index: 100;
-    }
-    .modal-backdrop.open { display: flex; }
-    .modal {
-      background: var(--surface);
-      border-radius: 10px;
-      width: 100%;
-      max-width: 900px;
-      max-height: 92vh;
-      display: flex;
-      flex-direction: column;
-      box-shadow: 0 20px 35px rgba(0,0,0,0.25);
-      border: 1px solid var(--border);
-    }
-    .modal-header {
-      padding: 14px 18px;
-      border-bottom: 1px solid var(--border);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-    }
-    .modal-header h3 { font-size: 16px; color: var(--text-strong); }
-    .modal-body { padding: 18px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; }
-    .modal-footer {
-      padding: 12px 18px;
-      border-top: 1px solid var(--border);
-      display: flex;
-      justify-content: flex-end;
-      gap: 8px;
-      background: var(--surface-soft);
-      border-radius: 0 0 10px 10px;
-      flex-wrap: wrap;
-    }
-    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-    .form-grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
-    @media (max-width: 650px) { .form-grid, .form-grid-3 { grid-template-columns: 1fr; } }
-    .form-group label { display: block; font-weight: 600; font-size: 12.5px; margin-bottom: 4px; color: var(--text); }
-    textarea.input-box { min-height: 75px; resize: vertical; }
-    textarea.input-lg { min-height: 115px; }
-
-    .image-upload-box {
-      border: 2px dashed var(--input-border);
-      border-radius: 8px;
-      padding: 14px;
-      background: var(--surface-soft);
+    .empty-state {
       text-align: center;
-      transition: 0.15s;
+      padding: 36px 16px;
+      color: var(--text-muted);
     }
-    .image-upload-box:hover { border-color: var(--primary); background: var(--chip-active-bg); }
-    .image-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
-      gap: 10px;
-      margin-top: 12px;
-    }
-    .image-thumb-card {
-      position: relative;
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      overflow: hidden;
-      background: var(--surface);
-      aspect-ratio: 4/3;
-    }
-    .image-thumb-card img { width: 100%; height: 100%; object-fit: cover; cursor: zoom-in; display: block; }
-    .image-remove-btn {
-      position: absolute;
-      top: 4px;
-      right: 4px;
-      width: 22px;
-      height: 22px;
-      border-radius: 50%;
-      background: rgba(220, 38, 38, 0.92);
-      color: #fff;
-      font-weight: bold;
-      font-size: 12px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-    .image-remove-btn:hover { background: #b91c1c; }
-
-    .danger-zone-box {
-      background: rgba(239, 68, 68, 0.1);
-      border: 1px solid rgba(239, 68, 68, 0.35);
-      border-radius: 8px;
-      padding: 14px;
-      margin-top: 6px;
-    }
-    .danger-zone-box h4 { color: var(--danger); margin-bottom: 6px; font-size: 14px; }
-
-    .lightbox-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(15, 23, 42, 0.88);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 24px;
-      z-index: 250;
-      cursor: zoom-out;
-    }
-    .lightbox-backdrop.open { display: flex; }
-    .lightbox-backdrop img { max-width: 94vw; max-height: 92vh; border-radius: 8px; box-shadow: 0 20px 50px rgba(0,0,0,0.5); }
-
-    .detail-section {
-      background: var(--surface-soft);
-      border: 1px solid var(--border);
-      padding: 10px 14px;
-      border-radius: 6px;
-    }
-    .detail-section-title {
-      font-size: 12px;
-      font-weight: 700;
-      text-transform: uppercase;
-      color: var(--primary);
-      margin-bottom: 4px;
-    }
-    .detail-section-content { white-space: pre-wrap; font-size: 13.5px; color: var(--text-strong); }
-    .detail-section-content.is-outdated-detail { text-decoration: line-through; color: var(--muted); }
-    .role-select-inline {
-      padding: 4px 8px;
-      border: 1px solid var(--border);
-      border-radius: 5px;
-      font-size: 12.5px;
-      background: var(--surface);
-      font-weight: 600;
-      color: var(--text-strong);
-    }
-    .toast {
-      position: fixed;
-      bottom: 20px;
-      right: 20px;
-      background: var(--dark);
-      color: #fff;
-      padding: 10px 16px;
-      border-radius: 6px;
-      font-size: 13px;
-      box-shadow: 0 6px 16px rgba(0,0,0,0.25);
-      border: 1px solid var(--border);
-      display: none;
-      z-index: 200;
-    }
-    .hidden { display: none !important; }
   </style>
 </head>
 <body>
-  <datalist id="authorSuggestionsList"></datalist>
-
-  <!-- MÀN HÌNH CHỜ KHI KIỂM TRA PHIÊN ĐĂNG NHẬP (TRÁNH NHÁY LOGIN KHI F5) -->
-  <div id="loadingScreen" class="center-screen">
-    <div style="text-align:center; color:var(--muted);">
-      <div style="font-size:15px; font-weight:600; color:var(--text-strong); margin-bottom:4px;">Support Team Log</div>
-      <div style="font-size:13px;">Đang khôi phục phiên đăng nhập...</div>
-    </div>
+  <div id="loadingScreen">
+    <div class="spinner"></div>
+    <div style="font-size: 14px; color: var(--text-muted);">Đang tải dữ liệu Support Team Log...</div>
   </div>
 
-  <!-- 1. MÀN HÌNH ĐĂNG NHẬP & ĐĂNG KÝ -->
-  <div id="loginScreen" class="center-screen hidden">
-    <div class="auth-card">
-      <div id="loginModeBlock">
-        <h1 class="auth-header-title">Đăng nhập</h1>
-        <p class="auth-header-subtitle">Đăng nhập để tra cứu nghiệp vụ, phân hệ & đầu mối xử lý nội bộ</p>
-
-        <form id="loginForm" class="auth-form-stack" onsubmit="handlePasswordLogin(event)">
-          <div class="auth-field">
-            <label for="loginUsername">Tên đăng nhập hoặc Email <span class="required-star">*</span></label>
-            <input type="text" id="loginUsername" class="auth-input" placeholder="Nhập tên đăng nhập (VD: minh.nv) hoặc email" required />
-          </div>
-
-          <div class="auth-field">
-            <label for="loginPassword">Mật khẩu <span class="required-star">*</span></label>
-            <div class="password-wrap">
-              <input type="password" id="loginPassword" class="auth-input" placeholder="Nhập mật khẩu" autocomplete="off" required />
-              <button type="button" class="toggle-pass-btn" onclick="togglePasswordVisibility('loginPassword', this)" title="Hiện / Ẩn mật khẩu">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
-                  <circle cx="12" cy="12" r="3"></circle>
-                </svg>
-              </button>
-            </div>
-          </div>
-
-          <div class="auth-options-row">
-            <label class="remember-label">
-              <input type="checkbox" id="rememberLoginCheck" checked />
-              <span>Ghi nhớ đăng nhập</span>
-            </label>
-            <button type="button" class="auth-link-action" onclick="handleForgotPassword()">Quên mật khẩu?</button>
-          </div>
-
-          <button type="submit" id="btnPasswordLogin" class="btn-auth-submit">Đăng nhập</button>
-        </form>
-      </div>
-
-      <div id="registerModeBlock" class="hidden">
-        <h1 class="auth-header-title">Đăng ký tài khoản</h1>
-        <p class="auth-header-subtitle">Tạo tài khoản mới và liên hệ Admin để được cấp quyền truy cập dữ liệu</p>
-
-        <form id="registerForm" class="auth-form-stack" onsubmit="handlePasswordRegister(event)">
-          <div class="auth-field">
-            <label for="regUsername">Tên đăng nhập hoặc Email <span class="required-star">*</span></label>
-            <input type="text" id="regUsername" class="auth-input" placeholder="Nhập tên đăng nhập (tự gắn @teko.vn nếu không có @)" required />
-          </div>
-
-          <div class="auth-field">
-            <label for="regPassword">Mật khẩu (tối thiểu 6 ký tự) <span class="required-star">*</span></label>
-            <div class="password-wrap">
-              <input type="password" id="regPassword" class="auth-input" minlength="6" placeholder="Nhập mật khẩu mới" autocomplete="new-password" required />
-              <button type="button" class="toggle-pass-btn" onclick="togglePasswordVisibility('regPassword', this)" title="Hiện / Ẩn mật khẩu">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
-                  <circle cx="12" cy="12" r="3"></circle>
-                </svg>
-              </button>
-            </div>
-          </div>
-
-          <div class="auth-field">
-            <label for="regPasswordConfirm">Nhập lại mật khẩu <span class="required-star">*</span></label>
-            <div class="password-wrap">
-              <input type="password" id="regPasswordConfirm" class="auth-input" minlength="6" placeholder="Xác nhận lại mật khẩu" autocomplete="new-password" required />
-              <button type="button" class="toggle-pass-btn" onclick="togglePasswordVisibility('regPasswordConfirm', this)" title="Hiện / Ẩn mật khẩu">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
-                  <circle cx="12" cy="12" r="3"></circle>
-                </svg>
-              </button>
-            </div>
-          </div>
-
-          <button type="submit" id="btnPasswordRegister" class="btn-auth-submit">Đăng ký tài khoản</button>
-        </form>
-      </div>
-
-      <div class="auth-divider">HOẶC</div>
-
-      <button id="btnGoogleLogin" type="button" class="btn-google-outline">
-        <svg width="18" height="18" viewBox="0 0 24 24">
-          <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z"/>
-          <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24z"/>
-          <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14z"/>
-          <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96z"/>
-        </svg>
-        <span>Tiếp tục bằng tài khoản Google</span>
-      </button>
-
-      <div id="authFooterToRegister" class="auth-footer-switch">
-        Chưa có tài khoản? <button type="button" class="auth-link-action" onclick="switchAuthMode('register')">Đăng ký ngay</button>
-      </div>
-      <div id="authFooterToLogin" class="auth-footer-switch hidden">
-        Đã có tài khoản? <button type="button" class="auth-link-action" onclick="switchAuthMode('login')">Đăng nhập ngay</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- 2. GIAO DIỆN CHÍNH -->
-  <div id="appScreen" class="hidden">
-    <header>
+  <header>
+    <div class="header-inner">
       <div class="brand">
-        <span class="brand-badge">KB</span>
-        <span>Support Team Log</span>
+        <div class="brand-icon">ST</div>
+        <div>
+          <h1>Support Team Log</h1>
+          <p>Tra cứu nghiệp vụ nội bộ • 9 Seller • Hỏi AI (Beta)</p>
+        </div>
       </div>
       <div class="header-actions">
-        <button id="btnThemeToggle" type="button" class="btn btn-dark-outline" onclick="toggleThemeMode()" title="Chuyển giao diện Sáng / Tối">🌙 Giao diện tối</button>
-        <button id="btnAdminPanel" class="btn btn-dark-outline hidden" onclick="openAdminModal()">⚙️ Quản lý Seller & Thành viên</button>
-        <button id="btnExportExcel" class="btn btn-dark-outline hidden" onclick="exportToExcel()">📤 Export Excel</button>
-        <div id="presenceWidget" class="presence-widget hidden">
-          <button id="btnPresenceToggle" type="button" class="presence-btn" onclick="togglePresenceDropdown(event)" title="Xem ai đang truy cập (Chỉ Admin)">
-            <span class="presence-dot"></span>
-            <span id="presenceCountText">0 đang xem</span>
-          </button>
-          <div id="presenceDropdown" class="presence-dropdown hidden">
-            <div class="presence-dd-header">
-              <span>Đang truy cập KB</span>
-              <span id="presenceDropdownBadge" class="presence-dd-badge">0 online</span>
-            </div>
-            <div id="presenceList" class="presence-list">
-              <div style="padding:14px; text-align:center; color:var(--muted); font-size:12.5px;">Chưa có ai online</div>
-            </div>
-          </div>
-        </div>
-        <div class="user-pill">
-          <span id="userEmailDisplay">...</span>
-          <span id="userRoleDisplay" class="role-tag">VIEWER</span>
-        </div>
-        <button class="btn btn-dark-outline btn-sm" onclick="logout()">Đăng xuất</button>
-      </div>
-    </header>
-
-    <div class="container">
-      <div id="guestNoticeBanner" class="guest-notice-banner hidden">
-        <span>👤 <b>Tài khoản Guest (Chưa cấp quyền):</b> Bạn chưa được cấp quyền xem dữ liệu. Hãy báo Admin vào mục <b>Quản lý Seller & Thành viên</b> để cấp quyền (hoặc liên hệ <b>support@teko.vn</b>). Dữ liệu sẽ tự động hiện ngay sau khi được phân quyền.</span>
-      </div>
-
-      <div class="top-nav-card">
-        <div class="nav-header-row">
-          <div class="mode-tabs">
-            <button id="tabBtnQuick" class="mode-tab active" onclick="switchMainTab('quick')">🔍 Tra cứu nhanh & Tổng hợp phương án</button>
-            <button id="tabBtnLog" class="mode-tab" onclick="switchMainTab('log')">📋 Xem Nhật ký toàn bộ (<span id="totalBadgeCount">0</span>)</button>
-          </div>
-          <div style="display:flex; gap:8px; flex-wrap:wrap;">
-            <button id="btnDeduplicate" class="btn btn-danger btn-sm hidden" onclick="deduplicateDatabase()">🧹 Lọc dòng trùng & mẫu trống</button>
-            <button id="btnBatchNormalize" class="btn btn-warning btn-sm hidden" onclick="batchNormalizeExistingData()">✨ Chuẩn hóa tách 9 mục hàng loạt</button>
-          </div>
-        </div>
-
-        <div class="seller-bar" id="sellerBar">
-          <span class="seller-label">Seller:</span>
-        </div>
-      </div>
-
-      <!-- TAB 1: TRA CỨU NHANH -->
-      <div id="quickTabView">
-        <div class="quick-search-hero">
-          <div class="quick-search-grid">
-            <div class="clearable-wrap">
-              <input type="text" id="quickSearchInput" class="input-box quick-input" placeholder="Dán câu hỏi hoặc mô tả lỗi của User (hiểu cả từ đồng nghĩa nghiệp vụ)..." oninput="handleQuickSearchInput()" />
-              <button type="button" id="btnClearQuickSearch" class="clear-inside-btn" onclick="clearQuickSearchText()" title="Xóa nội dung tìm kiếm">✕</button>
-            </div>
-            <select id="quickModuleFilter" class="input-box" onchange="runQuickSearch()">
-              <option value="">Tất cả Hệ thống</option>
-            </select>
-            <select id="quickMainMenuFilter" class="input-box" onchange="runQuickSearch()">
-              <option value="">Tất cả Menu chính</option>
-            </select>
-            <input type="text" id="quickAuthorFilter" class="input-box" list="authorSuggestionsList" placeholder="Tìm tên nhân viên..." oninput="runQuickSearch()" />
-            <button class="btn btn-outline" onclick="clearQuickSearch()">Xóa lọc</button>
-          </div>
-          <div id="synonymHintBar" class="synonym-tag-bar hidden"></div>
-        </div>
-
-        <div id="quickResultsContainer"></div>
-      </div>
-
-      <!-- TAB 2: XEM NHẬT KÝ TOÀN BỘ -->
-      <div id="logTabView" class="hidden">
-        <div class="log-filter-bar">
-          <div class="clearable-wrap">
-            <input type="text" id="logSearchInput" class="input-box" placeholder="🔍 Lọc nhanh trong nhật ký..." oninput="handleLogSearchInput()" />
-            <button type="button" id="btnClearLogSearch" class="clear-inside-btn" onclick="clearLogSearchText()" title="Xóa nội dung lọc">✕</button>
-          </div>
-          <select id="logModuleFilter" class="input-box" onchange="resetLogPageAndRender()">
-            <option value="">Tất cả Hệ thống</option>
-          </select>
-          <select id="logMainMenuFilter" class="input-box" onchange="resetLogPageAndRender()">
-            <option value="">Tất cả Menu chính</option>
-          </select>
-          <input type="text" id="logAuthorFilter" class="input-box" list="authorSuggestionsList" placeholder="Tìm tên nhân viên..." oninput="debouncedLogAuthorSearch()" />
-          <select id="logStatusFilter" class="input-box" onchange="resetLogPageAndRender()">
-            <option value="all">Tất cả Rule</option>
-            <option value="active">Rule đang áp dụng</option>
-            <option value="outdated">Chỉ Rule cũ</option>
-          </select>
-          <select id="logSortFilter" class="input-box" onchange="resetLogPageAndRender()">
-            <option value="default">📋 Tất cả (Thứ tự gốc trên Sheet)</option>
-            <option value="newest">🕒 Case mới nhất (Từ dưới lên)</option>
-            <option value="oldest">📅 Case cũ nhất (Từ đầu xuống)</option>
-          </select>
-          <button id="btnAddNewLog" class="btn btn-primary hidden" onclick="openEditModal()">+ Thêm Case</button>
-        </div>
-
-        <div style="margin-bottom: 8px; font-size: 12.5px; color: var(--muted); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px;">
-          <span id="logResultCount">Đang tải dữ liệu...</span>
-          <span id="logHintText">💡 Bấm nút <b>🔄 Thành Rule cũ</b> / <b>✅ Thành Rule mới</b> để đổi trạng thái ngay mà không cần mở form</span>
-        </div>
-
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th style="width: 5.5%;">Seller</th>
-                <th style="width: 6.5%;">Ngày</th>
-                <th style="width: 8.5%;">Hệ thống</th>
-                <th style="width: 8.5%;">Menu chính</th>
-                <th style="width: 8.5%;">Menu con</th>
-                <th style="width: 14.5%;">KH báo lỗi</th>
-                <th style="width: 15.5%;">Check & Xử lý</th>
-                <th style="width: 7%;">Hình ảnh</th>
-                <th style="width: 7.5%;">Tên nhân viên</th>
-                <th style="width: 5.5%;">Đầu mối</th>
-                <th style="width: 4.5%;">Tài liệu</th>
-                <th style="width: 8%;">Thao tác</th>
-              </tr>
-            </thead>
-            <tbody id="tableBody">
-              <tr><td colspan="12" style="text-align:center; padding: 24px; color: var(--muted);">Đang đồng bộ dữ liệu...</td></tr>
-            </tbody>
-          </table>
-        </div>
-
-        <div class="pagination-bar">
-          <span id="pageInfoText" style="font-size:13px; color:var(--muted);">Trang 1 / 1</span>
-          <div id="paginationControls" class="page-numbers"></div>
-        </div>
+        <button type="button" class="btn btn-success" onclick="exportExcel()">📥 Xuất Excel</button>
+        <button type="button" class="btn" id="themeToggle" onclick="toggleTheme()">🌙 Tối</button>
       </div>
     </div>
-  </div>
+  </header>
 
-  <!-- MODAL 1: XEM CHI TIẾT CASE -->
-  <div id="detailModal" class="modal-backdrop" onclick="if(event.target===this) closeModal('detailModal')">
-    <div class="modal">
-      <div class="modal-header">
-        <h3 id="detailTitle">Chi tiết xử lý</h3>
-        <button class="btn btn-outline btn-sm" onclick="closeModal('detailModal')">✕ Đóng</button>
+  <main>
+    <section class="card">
+      <div class="section-title">
+        <span>✨ Hỏi AI (Beta)</span>
+        <span class="beta-tag">Đang thử nghiệm</span>
       </div>
-      <div class="modal-body" id="detailBody"></div>
-      <div class="modal-footer">
-        <button id="detailToggleRuleBtn" class="btn btn-warning hidden" style="margin-right:auto;">🔄 Đổi trạng thái Rule</button>
-        <button id="detailEditBtn" class="btn btn-outline hidden">✏️ Chỉnh sửa</button>
-        <button id="detailCopyBtn" class="btn btn-primary">📋 Copy trọn bộ 9 mục</button>
+
+      <div class="search-row">
+        <div class="search-input-wrap">
+          <input
+            type="search"
+            id="searchInput"
+            placeholder="Tìm nhanh hoặc hỏi AI theo mẫu: PV - người dùng không đăng nhập được"
+            oninput="applyFilters()"
+            onkeydown="if(event.key==='Enter') askGeminiAI()"
+          />
+        </div>
+        <button type="button" id="btnAskAI" class="ai-ask-btn" onclick="askGeminiAI()">
+          ✨ Hỏi AI (Beta)
+        </button>
       </div>
-    </div>
-  </div>
 
-  <!-- MODAL 2: THÊM / SỬA CASE -->
-  <div id="editModal" class="modal-backdrop" onclick="if(event.target===this) closeModal('editModal')">
-    <div class="modal">
-      <div class="modal-header">
-        <h3 id="editModalTitle">Thêm / Chỉnh sửa Case (Mẫu 9 mục chuẩn)</h3>
-        <div style="display:flex; gap:8px; align-items:center;">
-          <button type="button" class="btn btn-warning btn-sm" onclick="autoSplitFromSymptom()">✨ Tự động tách 9 mục</button>
-          <button class="btn btn-outline btn-sm" onclick="closeModal('editModal')">✕</button>
-        </div>
+      <div class="search-hint">
+        Mẹo hỏi AI: Bắt buộc ghi tên Seller ở đầu câu, ví dụ <code>PV - người dùng không đăng nhập được</code> hoặc <code>SGC - lỗi xuất hóa đơn</code>.
       </div>
-      <div class="modal-body" id="editModalBody">
-        <input type="hidden" id="editId" />
-        <div class="form-grid-3">
-          <div class="form-group">
-            <label>Seller áp dụng</label>
-            <select id="editSeller" class="input-box"></select>
-          </div>
-          <div class="form-group">
-            <label>Ngày ghi nhận</label>
-            <input type="text" id="editDate" class="input-box" placeholder="VD: 28/11/2026" />
-          </div>
-          <div class="form-group">
-            <label>Tên nhân viên</label>
-            <input type="text" id="editAuthor" class="input-box" list="authorSuggestionsList" placeholder="Nhập họ tên nhân viên viết case..." />
-          </div>
-        </div>
 
-        <div class="form-grid-3">
-          <div class="form-group">
-            <label>Hệ thống liên quan</label>
-            <input type="text" id="editModule" class="input-box" placeholder="VD: WMS, Payment, POS, ERP..." />
-          </div>
-          <div class="form-group">
-            <label>Menu chính</label>
-            <input type="text" id="editMainMenu" class="input-box" placeholder="VD: Quản lý đơn hàng, Kho..." />
-          </div>
-          <div class="form-group">
-            <label>Menu con</label>
-            <input type="text" id="editSubMenu" class="input-box" placeholder="VD: Danh sách đơn, Phiếu xuất..." />
-          </div>
-        </div>
-
-        <div class="form-group">
-          <label>KH báo lỗi (Triệu chứng / Câu hỏi của User)</label>
-          <textarea id="editSymptom" class="input-box" placeholder="Mô tả lỗi khách hàng gặp phải..."></textarea>
-        </div>
-
-        <div class="form-grid">
-          <div class="form-group">
-            <label>Nguyên nhân gây ra</label>
-            <textarea id="editCause" class="input-box" placeholder="Nguyên nhân kỹ thuật hoặc nghiệp vụ..."></textarea>
-          </div>
-          <div class="form-group">
-            <label>Rule hệ thống áp dụng</label>
-            <textarea id="editRule" class="input-box" placeholder="Quy định/luồng hoạt động chuẩn của hệ thống..."></textarea>
-          </div>
-        </div>
-
-        <div class="form-grid">
-          <div class="form-group">
-            <label>Hướng dẫn check lỗi</label>
-            <textarea id="editCheckGuide" class="input-box input-lg" placeholder="Các bước kiểm tra trên hệ thống / database / log..."></textarea>
-          </div>
-          <div class="form-group">
-            <label>Xử lý hiện tại (Case by case)</label>
-            <textarea id="editSolution" class="input-box input-lg" placeholder="Cách xử lý cho khách hàng ở thời điểm hiện tại..."></textarea>
-          </div>
-        </div>
-
-        <div class="form-grid">
-          <div class="form-group">
-            <label>Xử lý hệ thống triệt để (Root cause) cần làm</label>
-            <textarea id="editRootCause" class="input-box" placeholder="Hướng fix triệt để hoặc cấu hình lại hệ thống..."></textarea>
-          </div>
-          <div class="form-group">
-            <label>Ghi chú thêm</label>
-            <textarea id="editNotes" class="input-box" placeholder="Lưu ý đặc biệt khác..."></textarea>
-          </div>
-        </div>
-
-        <div class="form-grid">
-          <div class="form-group">
-            <label>Ticket liên quan</label>
-            <input type="text" id="editTickets" class="input-box" placeholder="VD: SR-1234, JIRA-567..." />
-          </div>
-          <div class="form-group">
-            <label>Đầu mối Slack / Người phụ trách</label>
-            <input type="text" id="editContact" class="input-box" placeholder="VD: @chị Thoa, @team ERP..." />
-          </div>
-        </div>
-
-        <div class="form-grid">
-          <div class="form-group">
-            <label>Link Tài liệu hướng dẫn</label>
-            <input type="url" id="editDocLink" class="input-box" placeholder="https://docs.google.com/..." />
-          </div>
-          <div class="form-group">
-            <label>Trạng thái Rule</label>
-            <select id="editOutdated" class="input-box">
-              <option value="false">✅ Đang áp dụng (Rule mới)</option>
-              <option value="true">⚠️ Rule cũ / Đã thay đổi</option>
-            </select>
-          </div>
-        </div>
-
-        <div class="form-group">
-          <label>🖼️ Hình ảnh minh họa (Có thể chọn nhiều ảnh cùng lúc hoặc nhấn Ctrl + V để dán ảnh chụp màn hình)</label>
-          <div class="image-upload-box">
-            <input type="file" id="caseImagesInput" accept="image/*" multiple style="display:none;" onchange="handleCaseImagesSelect(this.files)" />
-            <button type="button" class="btn btn-outline btn-sm" onclick="document.getElementById('caseImagesInput').click()">📁 Chọn nhiều hình ảnh từ máy tính</button>
-            <div style="font-size:12px; color:var(--muted); margin-top:6px;">
-              Hệ thống tự động nén tối ưu dung lượng (giữ rõ nét chữ) • Hỗ trợ thêm hoặc xóa bớt từng ảnh bất kỳ lúc nào.
-            </div>
-            <div id="editImagesPreviewGrid" class="image-grid"></div>
-          </div>
-        </div>
+      <div class="filters-row">
+        <div class="seller-pills" id="sellerPills"></div>
+        <label class="toggle-old">
+          <input type="checkbox" id="hideOldToggle" onchange="applyFilters()" />
+          Ẩn Rule cũ
+        </label>
       </div>
-      <div class="modal-footer">
-        <button id="btnDeleteIssue" class="btn btn-danger hidden" style="margin-right:auto;" onclick="deleteCurrentIssue()">🗑️ Xóa case này</button>
-        <button class="btn btn-outline" onclick="closeModal('editModal')">Hủy</button>
-        <button id="btnSaveIssue" class="btn btn-primary" onclick="saveIssue()">💾 Lưu dữ liệu</button>
-      </div>
-    </div>
-  </div>
 
-  <!-- MODAL 3: QUẢN LÝ SELLER & THÀNH VIÊN -->
-  <div id="adminModal" class="modal-backdrop" onclick="if(event.target===this) closeModal('adminModal')">
-    <div class="modal">
-      <div class="modal-header">
-        <h3>⚙️ Quản trị Seller & Phân quyền Thành viên</h3>
-        <button class="btn btn-outline btn-sm" onclick="closeModal('adminModal')">✕</button>
-      </div>
-      <div class="modal-body">
-        <div style="border-bottom:1px solid var(--border); padding-bottom:14px;">
-          <h4 style="margin-bottom:8px;">1. Danh sách Seller hỗ trợ</h4>
-          <div style="display:flex; gap:8px; margin-bottom:10px;">
-            <input type="text" id="newSellerInput" class="input-box" placeholder="Nhập mã/tên Seller mới (VD: PVU, TEKSHOP...)" />
-            <button class="btn btn-primary" onclick="addSeller()">+ Thêm Seller</button>
-          </div>
-          <div id="adminSellerList" style="display:flex; gap:6px; flex-wrap:wrap;"></div>
+      <div id="aiResultBox" class="ai-result-box">
+        <div class="ai-box-header">
+          <span>✨ Hỏi AI (Beta) — Gợi ý dựa trên Top 5 case sát nhất</span>
+          <button type="button" class="btn" style="padding: 2px 8px; font-size: 11px;" onclick="document.getElementById('aiResultBox').style.display='none'">Đóng</button>
         </div>
-
-        <div style="border-bottom:1px solid var(--border); padding-bottom:14px;">
-          <h4 style="margin-bottom:8px;">2. Danh sách Tài khoản / Email truy cập (Phân quyền bên phải)</h4>
-          <div style="display:grid; grid-template-columns: 1fr 185px auto; gap:8px; margin-bottom:10px;">
-            <input type="text" id="newUserEmail" class="input-box" placeholder="VD: minh.nv hoặc email@teko.vn" />
-            <select id="newUserRole" class="input-box">
-              <option value="viewer">Viewer (Chỉ xem)</option>
-              <option value="editor">Editor (Thêm/Sửa)</option>
-              <option value="admin">Admin (Toàn quyền)</option>
-            </select>
-            <button class="btn btn-primary" onclick="addAllowedUser()">+ Cấp quyền</button>
-          </div>
-          <div id="adminUserList" style="display:flex; flex-direction:column; gap:6px;"></div>
-        </div>
-
-        <div id="adminDangerZone" class="danger-zone-box hidden">
-          <h4>⚠️ 3. Reset & Xóa toàn bộ dữ liệu để đồng bộ lại (Chỉ dành cho Super Admin)</h4>
-          <p style="font-size:12.5px; color:var(--danger); margin-bottom:10px;">
-            Thao tác này sẽ xóa sạch toàn bộ <b id="adminTotalIssuesText">0</b> case đang lưu trên database để bạn đồng bộ lại từ đầu (danh sách Seller và phân quyền thành viên vẫn được giữ nguyên).
-          </p>
-          <button id="btnResetAllIssues" type="button" class="btn btn-danger-solid btn-sm" onclick="resetAllIssuesDatabase()">🗑️ Xóa toàn bộ dữ liệu để đồng bộ lại</button>
-        </div>
+        <div id="aiResultText"></div>
       </div>
-    </div>
-  </div>
+    </section>
 
-
-  <!-- MODAL 4: CHỌN PHẠM VI EXPORT EXCEL -->
-  <div id="exportModal" class="modal-backdrop" onclick="if(event.target===this) closeModal('exportModal')">
-    <div class="modal" style="max-width: 460px;">
-      <div class="modal-header">
-        <h3>📤 Export Excel</h3>
-        <button class="btn btn-outline btn-sm" onclick="closeModal('exportModal')">✕</button>
+    <section class="card">
+      <div class="table-meta">
+        <span id="resultCount">Đang hiển thị 0 case</span>
+        <span style="font-size: 12px;">Nhấn <b>Enter</b> hoặc nút <b>✨ Hỏi AI (Beta)</b> để AI phân tích Top 5 case của đúng Seller đó.</span>
       </div>
-      <div class="modal-body">
-        <div class="form-group">
-          <label>Chọn dữ liệu Seller muốn xuất file Excel:</label>
-          <select id="exportSellerSelect" class="input-box" onchange="updateExportCountPreview()"></select>
-        </div>
-        <div id="exportCountPreview" style="font-size:13px; color:var(--muted); background:var(--surface-soft); padding:10px 12px; border-radius:6px; border:1px solid var(--border);">
-          Đang tính số lượng case...
-        </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th style="width: 110px;">Seller</th>
+              <th style="width: 130px;">Hệ thống</th>
+              <th style="width: 26%;">Lỗi / Tình huống</th>
+              <th>Hướng xử lý / Ghi chú</th>
+              <th style="width: 140px;">Tài liệu</th>
+            </tr>
+          </thead>
+          <tbody id="casesTableBody"></tbody>
+        </table>
       </div>
-      <div class="modal-footer">
-        <button class="btn btn-outline" onclick="closeModal('exportModal')">Hủy</button>
-        <button class="btn btn-success" onclick="confirmExportExcel()">📥 Tải file Excel</button>
-      </div>
-    </div>
-  </div>
+    </section>
+  </main>
 
-  <!-- LIGHTBOX -->
-  <div id="imageLightbox" class="lightbox-backdrop" onclick="this.classList.remove('open')">
-    <img id="lightboxImg" src="" alt="Phóng to hình ảnh" />
-  </div>
+  <script>
+    // =========================================================================
+    // CẤU HÌNH KẾT NỐI
+    // =========================================================================
+    const AI_WEB_APP_URL = "https://script.google.com/a/macros/teko.vn/s/AKfycbydKdIhSCE5wPkLhQkUUbAL5uU2Ey-_wbhKSdrhm5um2gakPEicXZADYodaJpzvw3o/exec";
 
-  <div id="toast" class="toast"></div>
+    // Điền URL JSON của Firebase Realtime Database khi kết nối dữ liệu thật
+    // Ví dụ: "https://support-team-log-default-rtdb.asia-southeast1.firebasedatabase.app/cases.json"
+    const FIREBASE_DB_URL = "";
 
-  <!-- FIREBASE SDK & LOGIC -->
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import {
-      getAuth,
-      GoogleAuthProvider,
-      signInWithPopup,
-      signInWithEmailAndPassword,
-      createUserWithEmailAndPassword,
-      sendPasswordResetEmail,
-      setPersistence,
-      browserLocalPersistence,
-      browserSessionPersistence,
-      signOut,
-      onAuthStateChanged
-    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-    import { getDatabase, ref, onValue, push, set, update, remove, get, onDisconnect } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+    const SELLERS = ["ALL", "CP", "IPP", "MAXTRUST", "PVU", "SGC", "SOI_BIEN", "TAKA", "TEKSHOP", "VNPOST"];
 
-    const firebaseConfig = {
-      apiKey: "AIzaSyANynvK75RwBE-2vH0GB6WsvSYcG8C8Ewg",
-      authDomain: "support-team-log.firebaseapp.com",
-      databaseURL: "https://support-team-log-default-rtdb.asia-southeast1.firebasedatabase.app",
-      projectId: "support-team-log",
-      storageBucket: "support-team-log.firebasestorage.app",
-      messagingSenderId: "298755969272",
-      appId: "1:298755969272:web:d8718e217bcc0ea627ab0d"
+    // Ánh xạ tên viết tắt -> mã Seller chuẩn trên hệ thống
+    const SELLER_ALIASES = {
+      "PV": "PVU",
+      "PVU": "PVU",
+      "CP": "CP",
+      "IPP": "IPP",
+      "MAXTRUST": "MAXTRUST",
+      "SGC": "SGC",
+      "SOI_BIEN": "SOI_BIEN",
+      "SOIBIEN": "SOI_BIEN",
+      "TAKA": "TAKA",
+      "TEKSHOP": "TEKSHOP",
+      "VNPOST": "VNPOST"
     };
 
-    const SUPER_ADMIN_EMAILS = ["duc.hn@teko.vn", "support@teko.vn"];
-    const DEFAULT_USER_DOMAIN = "@teko.vn";
-
-    const app = initializeApp(firebaseConfig);
-    const auth = getAuth(app);
-    auth.languageCode = "vi";
-    const db = getDatabase(app);
-    const provider = new GoogleAuthProvider();
-    provider.setCustomParameters({ prompt: "select_account" });
-
-    let currentUser = null;
-    let currentRole = null;
-    let allIssues = [];
-    let sellersList = [];
-    let selectedSeller = localStorage.getItem("kb_selected_seller") || "ALL";
-    let activeMainTab = "quick";
-    let logCurrentPage = 1;
-    let logViewAll = false;
-    const LOG_PAGE_SIZE = 50;
-    let allowedUsersMap = {};
-    let quickTimer = null;
-    let logTimer = null;
-    let currentEditImages = [];
-    let dataListenersAttached = false;
-    let unsubSellers = null;
-    let unsubAllowedUsers = null;
-    let unsubIssues = null;
-    let unsubPresence = null;
-    let myPresenceRef = null;
-    let presenceMap = {};
-    let lastSynthesizedPlanText = "";
-
-    // ==========================================
-    // TỪ ĐIỂN ĐỒNG NGHĨA & THUẬT NGỮ NGHIỆP VỤ (ERP, WMS, POS, PAYMENT)
-    // ==========================================
-    const STOP_WORDS = new Set([
-      "la", "va", "cua", "cho", "voi", "khi", "thi", "ma", "bi", "duoc", "khong",
-      "ko", "k", "co", "trong", "tren", "duoi", "den", "tu", "nay", "do", "nhu",
-      "nao", "gi", "sao", "tai", "vi", "de", "nhung", "cac", "nhieu",
-      "user", "khach", "hang", "kh", "hoi", "bao", "em", "anh", "chi", "ad", "admin"
-    ]);
-
-    const SYNONYM_GROUPS = [
-      ["don hang", "don", "order", "so", "po", "do", "dn", "chung tu"],
-      ["ket", "treo", "dung", "cham", "delay", "timeout", "khong cap nhat", "khong nhay", "khong thanh cong"],
-      ["dong bo", "sync", "day don", "ban don", "chuyen trang thai", "callback", "ipn", "webhook"],
-      ["huy", "cancel", "void", "xoa don", "huy don", "huy chung tu"],
-      ["tra hang", "hoan hang", "doi tra", "return", "rma", "hoan tien", "refund", "treo tien", "tru tien"],
-      ["ma giam gia", "voucher", "coupon", "khuyen mai", "km", "promo", "promotion", "chiet khau", "giam gia"],
-      ["hoa don", "hddt", "einvoice", "vat", "xuat hoa don", "mst", "ma so thue", "ky so"],
-      ["ton kho", "kho", "wms", "inventory", "stock", "xuat kho", "nhap kho", "phieu xuat", "phieu nhap", "asn", "grn", "pick", "pack", "putaway", "kiem ke", "cycle count", "bin", "location", "chuyen kho", "thieu ton", "am kho"],
-      ["thanh toan 1 phan", "thanh toan mot phan", "mot phan", "1 phan", "split tender", "thanh toan nhieu lan", "thanh toan tach"],
-      ["thanh toan", "payment", "gateway", "cong thanh toan", "vnpay", "momo", "zalopay", "qr", "chuyen khoan", "giao dich", "doi soat", "reconcile", "settlement", "3ds"],
-      ["pos", "quay", "thu ngan", "cashier", "ca lam viec", "shift", "mo ca", "dong ca", "ket ca", "in bill", "may in", "khach le"],
-      ["erp", "hach toan", "cong no", "debt", "ar", "ap", "so cai", "gl", "phieu thu", "phieu chi", "ky ke toan", "dong ky", "chot so"],
-      ["van chuyen", "giao hang", "ship", "nha van chuyen", "nvc", "ghn", "ghtk", "viettel", "ahamove", "grab", "ma van don", "tracking"],
-      ["san pham", "sku", "sp", "item", "gia", "price", "bang gia", "barcode", "imei", "serial"],
-      ["dang nhap", "login", "tai khoan", "account", "phan quyen", "role", "quyen", "mat khau", "password", "sso"],
-      ["loi", "error", "bug", "fail", "that bai", "khong duoc", "khong the", "sai", "lech"]
+    // Dữ liệu mẫu hiển thị khi chưa điền FIREBASE_DB_URL
+    let allCases = [
+      {
+        seller: "PVU",
+        module: "Thanh toán / VNPAY",
+        outdated: false,
+        symptom: "Khách đã bị trừ tiền nhưng đơn hàng vẫn ở trạng thái chờ thanh toán",
+        solution: "Kiểm tra mã giao dịch trên portal VNPAY, nếu trạng thái Thành công thì tạo ticket đối soát thủ công và cập nhật trạng thái đơn.",
+        docUrl: "https://it-support.teko.vn"
+      },
+      {
+        seller: "SGC",
+        module: "Hóa đơn điện tử",
+        outdated: false,
+        symptom: "Xuất hóa đơn báo lỗi sai mã số thuế hoặc thiếu email khách hàng",
+        solution: "Yêu cầu khách bổ sung đúng MST 10/13 số trên ERP Admin, sau đó bấm phát hành lại hóa đơn.",
+        docUrl: ""
+      },
+      {
+        seller: "TEKSHOP",
+        module: "Khuyến mãi / Voucher",
+        outdated: true,
+        symptom: "Áp dụng đồng thời 2 mã giảm giá cho đơn hàng flash sale",
+        solution: "Rule cũ: trước đây cho phép cộng dồn. Hiện tại đã chặn chỉ cho áp 1 voucher mỗi đơn.",
+        docUrl: ""
+      }
     ];
 
-    const SYNONYM_LOOKUP = new Map();
-    SYNONYM_GROUPS.forEach((group, idx) => {
-      group.forEach(term => {
-        SYNONYM_LOOKUP.set(term, idx);
-      });
-    });
+    let selectedSeller = "ALL";
+    let filteredCases = [];
 
-    function buildSemanticQueryProfile(rawQuery) {
-      const norm = normalizeText(rawQuery).replace(/[^\w\s]/g, " ").replace(/\s+/g, " ").trim();
-      if (!norm) {
-        return { norm: "", coreWords: [], bigrams: [], expandedTerms: [], matchedGroups: [], wantsOutdated: false };
-      }
-
-      const wantsOutdated = norm.includes("rule cu") || norm.includes("cu");
-      const rawTokens = norm.split(" ").filter(Boolean);
-      const coreWords = Array.from(new Set(rawTokens.filter(w => (w.length >= 2 || /^\d+$/.test(w)) && !STOP_WORDS.has(w))));
-      const effectiveWords = coreWords.length > 0 ? coreWords : rawTokens.filter(w => w.length >= 2 || /^\d+$/.test(w));
-
-      const bigrams = [];
-      for (let i = 0; i < effectiveWords.length - 1; i++) {
-        bigrams.push(`${effectiveWords[i]} ${effectiveWords[i + 1]}`);
-      }
-
-      const matchedGroupIds = new Set();
-      let hasSpecificPhraseGroup = false;
-
-      // Ưu tiên khớp cụm đồng nghĩa dài (>= 3 từ) như "thanh toan 1 phan" / "thanh toan mot phan"
-      SYNONYM_GROUPS.forEach((group, idx) => {
-        for (const term of group) {
-          if (term.split(" ").length >= 3 && norm.includes(term)) {
-            matchedGroupIds.add(idx);
-            hasSpecificPhraseGroup = true;
-            break;
-          }
-        }
-      });
-
-      // Chỉ mở rộng nhóm con 1-2 từ khi chưa khớp cụm đồng nghĩa đặc thù >= 3 từ
-      if (!hasSpecificPhraseGroup) {
-        effectiveWords.forEach(w => {
-          if (SYNONYM_LOOKUP.has(w)) matchedGroupIds.add(SYNONYM_LOOKUP.get(w));
-        });
-        bigrams.forEach(bg => {
-          if (SYNONYM_LOOKUP.has(bg)) matchedGroupIds.add(SYNONYM_LOOKUP.get(bg));
-        });
-      }
-
-      const expandedSet = new Set(effectiveWords);
-      const matchedGroups = [];
-      matchedGroupIds.forEach(gid => {
-        const grp = SYNONYM_GROUPS[gid];
-        matchedGroups.push(grp);
-        grp.forEach(syn => {
-          if (syn.length >= 2) expandedSet.add(syn);
-        });
-      });
-
-      return {
-        norm,
-        coreWords: effectiveWords,
-        bigrams,
-        expandedTerms: Array.from(expandedSet),
-        matchedGroups,
-        wantsOutdated
-      };
+    // =========================================================================
+    // KHỞI TẠO GIAO DIỆN & THEME
+    // =========================================================================
+    function initTheme() {
+      const saved = localStorage.getItem("stl_theme") || "light";
+      document.documentElement.setAttribute("data-theme", saved);
+      updateThemeBtn(saved);
     }
 
-    let searchStats = { totalDocs: 0, docFreq: new Map() };
-
-    function tokenize(normStr) {
-      return String(normStr || "")
-        .replace(/[^\w\s]/g, " ")
-        .split(/\s+/)
-        .filter(w => w.length >= 2 || /^\d+$/.test(w));
+    function toggleTheme() {
+      const cur = document.documentElement.getAttribute("data-theme");
+      const next = cur === "dark" ? "light" : "dark";
+      document.documentElement.setAttribute("data-theme", next);
+      localStorage.setItem("stl_theme", next);
+      updateThemeBtn(next);
     }
 
-    function buildLocalSearchIndex(issues) {
-      const docFreq = new Map();
-      for (const item of issues) {
-        const symToks = tokenize(item._normSym);
-        const modToks = tokenize(item._normMod);
-        const solToks = tokenize(item._normSol);
-        const extToks = tokenize(item._normExtra);
-
-        item._tokens = {
-          sym: new Set(symToks),
-          mod: new Set(modToks),
-          sol: new Set(solToks),
-          ext: new Set(extToks)
-        };
-        item._allTokenSet = new Set([...symToks, ...modToks, ...solToks, ...extToks]);
-
-        for (const tok of item._allTokenSet) {
-          docFreq.set(tok, (docFreq.get(tok) || 0) + 1);
-        }
-      }
-      searchStats = { totalDocs: Math.max(1, issues.length), docFreq };
+    function updateThemeBtn(theme) {
+      document.getElementById("themeToggle").textContent = theme === "dark" ? "☀️ Sáng" : "🌙 Tối";
     }
 
-    function isFuzzyMatch(a, b, maxDist) {
-      if (Math.abs(a.length - b.length) > maxDist) return false;
-      if (a === b) return true;
-      const dp = Array.from({ length: a.length + 1 }, () => new Array(b.length + 1).fill(0));
-      for (let i = 0; i <= a.length; i++) dp[i][0] = i;
-      for (let j = 0; j <= b.length; j++) dp[0][j] = j;
-      for (let i = 1; i <= a.length; i++) {
-        let rowMin = Infinity;
-        for (let j = 1; j <= b.length; j++) {
-          const cost = a[i - 1] === b[j - 1] ? 0 : 1;
-          dp[i][j] = Math.min(dp[i - 1][j] + 1, dp[i][j - 1] + 1, dp[i - 1][j - 1] + cost);
-          if (dp[i][j] < rowMin) rowMin = dp[i][j];
-        }
-        if (rowMin > maxDist) return false;
-      }
-      return dp[a.length][b.length] <= maxDist;
-    }
-
-    function scoreIssueAgainstProfile(item, profile) {
-      if (!profile.norm) return { score: 1, pct: 100 };
-
-      const N = searchStats.totalDocs || Math.max(1, allIssues.length);
-      const dfMap = searchStats.docFreq;
-      const isOutdated = item.outdated === true || item.outdated === "true";
-
-      let score = 0;
-      let coreHits = 0;
-
-      // A. Thưởng lớn nếu khớp nguyên cụm truy vấn
-      if (profile.norm.length >= 4) {
-        if (item._normSym.includes(profile.norm)) score += 28;
-        else if (item._normSol.includes(profile.norm)) score += 18;
-        else if (item._normAll.includes(profile.norm)) score += 10;
-      }
-
-      // B. Thưởng bigram liền kề
-      for (const bg of profile.bigrams) {
-        if (item._normSym.includes(bg)) score += 6;
-        else if (item._normMod.includes(bg)) score += 4;
-        else if (item._normSol.includes(bg)) score += 3.5;
-      }
-
-      // C. Chấm điểm BM25-like theo từng từ khóa gốc + Fuzzy fallback
-      const toks = item._tokens || { sym: new Set(), mod: new Set(), sol: new Set(), ext: new Set() };
-      const allSet = item._allTokenSet || new Set();
-      for (const w of profile.coreWords) {
-        const df = dfMap.get(w) || 1;
-        const idf = Math.log(1 + (N - df + 0.5) / (df + 0.5));
-
-        const fieldWeight =
-          (toks.sym.has(w) ? 3.0 : 0) +
-          (toks.mod.has(w) ? 2.2 : 0) +
-          (toks.sol.has(w) ? 1.8 : 0) +
-          (toks.ext.has(w) ? 1.0 : 0);
-
-        if (fieldWeight > 0) {
-          score += idf * fieldWeight;
-          coreHits++;
-        } else if (w.length >= 4) {
-          const maxDist = w.length >= 7 ? 2 : 1;
-          for (const cand of allSet) {
-            if (Math.abs(cand.length - w.length) <= maxDist && isFuzzyMatch(w, cand, maxDist)) {
-              score += idf * 0.9;
-              coreHits += 0.7;
-              break;
-            }
-          }
-        }
-      }
-
-      // D. Mở rộng từ đồng nghĩa với trọng số vừa phải (0.45)
-      let synHits = 0;
-      for (const syn of profile.expandedTerms) {
-        if (profile.coreWords.includes(syn)) continue;
-        if (item._normSym.includes(syn) || item._normMod.includes(syn)) {
-          score += 1.4;
-          synHits++;
-        } else if (item._normSol.includes(syn)) {
-          score += 0.8;
-          synHits++;
-        }
-      }
-
-      const nWords = profile.coreWords.length;
-      const minRequired = nWords <= 1 ? 1 : (nWords <= 5 ? Math.ceil(nWords * 0.5) : 3);
-      if (score <= 0 || (coreHits + Math.min(1.5, synHits * 0.5)) < minRequired) {
-        return { score: 0, pct: 0 };
-      }
-
-      // E. Ưu tiên Rule đang áp dụng
-      if (!profile.wantsOutdated) {
-        score *= isOutdated ? 0.65 : 1.15;
-      }
-
-      const maxRef = Math.max(12, profile.coreWords.length * 8.5 + 8);
-      const pct = Math.min(99, Math.max(38, Math.round((score / maxRef) * 100)));
-      return { score, pct };
-    }
-
-    function cleanSnippet(str, maxLen = 260) {
-      const s = String(str || "").replace(/~~/g, "").replace(/\s+/g, " ").trim();
-      if (!s) return "";
-      return s.length > maxLen ? s.slice(0, maxLen).trim() + "..." : s;
-    }
-
-    function synthesizeActionPlan(rawQuery, topScored) {
-      if (!topScored || topScored.length === 0) return null;
-
-      const activeCases = topScored.filter(x => !(x.item.outdated === true || x.item.outdated === "true"));
-      const outdatedCases = topScored.filter(x => (x.item.outdated === true || x.item.outdated === "true"));
-      const sourcePool = activeCases.length > 0 ? activeCases : topScored;
-      const primary = sourcePool[0].item;
-
-      const systems = Array.from(new Set(
-        sourcePool.slice(0, 4).map(x => {
-          const trail = [x.item.module, x.item.mainMenu, x.item.subMenu].filter(Boolean).join(" › ");
-          return trail ? `[${x.item.seller || "CHUNG"}] ${trail}` : "";
-        }).filter(Boolean)
-      ));
-
-      const causeLines = [];
-      const seenCause = new Set();
-      sourcePool.slice(0, 3).forEach(({ item }) => {
-        const c = cleanSnippet(item.cause, 220);
-        const r = cleanSnippet(item.rule, 220);
-        if (c && !seenCause.has(c.toLowerCase())) {
-          seenCause.add(c.toLowerCase());
-          causeLines.push(`• Nguyên nhân: ${c}`);
-        }
-        if (r && !seenCause.has(r.toLowerCase())) {
-          seenCause.add(r.toLowerCase());
-          causeLines.push(`• Rule áp dụng: ${r}`);
-        }
-      });
-
-      const checkLines = [];
-      const seenCheck = new Set();
-      sourcePool.slice(0, 3).forEach(({ item }) => {
-        const g = cleanSnippet(item.checkGuide, 260);
-        if (g && !seenCheck.has(g.toLowerCase())) {
-          seenCheck.add(g.toLowerCase());
-          checkLines.push(`• ${g}`);
-        }
-      });
-
-      const actionLines = [];
-      const seenAction = new Set();
-      sourcePool.slice(0, 3).forEach(({ item }, idx) => {
-        const sol = cleanSnippet(item.solution, 280);
-        if (sol && !seenAction.has(sol.toLowerCase())) {
-          seenAction.add(sol.toLowerCase());
-          actionLines.push(`${idx === 0 ? "👉 Ưu tiên:" : "• Phương án bổ sung:"} ${sol}`);
-        }
-      });
-      if (primary.rootCause) {
-        actionLines.push(`• Hướng xử lý triệt để: ${cleanSnippet(primary.rootCause, 200)}`);
-      }
-      if (primary.contact) {
-        actionLines.push(`• Đầu mối phối hợp nếu cần: ${primary.contact}`);
-      }
-
-      const systemText = systems.length > 0
-        ? systems.join("\n")
-        : "Chưa gắn phân hệ cụ thể — đối chiếu theo danh sách case bên dưới.";
-      const causeText = causeLines.length > 0
-        ? causeLines.join("\n")
-        : `Tình huống gần nhất với case: "${cleanSnippet(primary.symptom, 160)}"`;
-      const checkText = checkLines.length > 0
-        ? checkLines.join("\n")
-        : "• Đối chiếu trực tiếp trạng thái chứng từ/đơn hàng trên trang quản trị ERP theo case #1 bên dưới.";
-      const actionText = actionLines.length > 0
-        ? actionLines.join("\n")
-        : "• Bấm mở chi tiết case #1 bên dưới để xem đầy đủ 9 mục xử lý và ảnh minh họa.";
-
-      const warnText = outdatedCases.length > 0
-        ? (activeCases.length > 0
-            ? `⚠️ Lưu ý: Có ${outdatedCases.length} case liên quan đã chuyển sang "Rule cũ" (đã tự động hạ ưu tiên để tránh áp dụng nhầm).`
-            : `⚠️ Cảnh báo: Các case khớp nhất hiện đều đang gắn nhãn "Rule cũ" — cần kiểm tra lại với đầu mối trước khi áp dụng!`)
-        : "";
-
-      lastSynthesizedPlanText = [
-        `PHƯƠNG ÁN XỬ LÝ GỢI Ý (Tổng hợp từ ${sourcePool.slice(0, 3).length} case sát nhất)`,
-        rawQuery ? `Câu hỏi/Lỗi: ${rawQuery}` : "",
-        `1. Hệ thống / Phân hệ:\n${systemText}`,
-        `2. Nguyên nhân & Rule:\n${causeText}`,
-        `3. Các bước Check lỗi:\n${checkText}`,
-        `4. Hướng xử lý đề xuất:\n${actionText}`,
-        warnText
-      ].filter(Boolean).join("\n\n");
-
-      return {
-        primary,
-        usedCount: Math.min(3, sourcePool.length),
-        systemText,
-        causeText,
-        checkText,
-        actionText,
-        warnText
-      };
-    }
-
-    window.copySynthesizedPlan = () => {
-      if (!lastSynthesizedPlanText) return;
-      navigator.clipboard.writeText(lastSynthesizedPlanText);
-      showToast("✅ Đã copy phương án xử lý tổng hợp!");
-    };
-
-    const EYE_OPEN_SVG = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>`;
-    const EYE_OFF_SVG = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path><line x1="1" y1="1" x2="23" y2="23"></line></svg>`;
-
-    window.togglePasswordVisibility = (inputId, btnEl) => {
-      const inp = document.getElementById(inputId);
-      if (!inp) return;
-      const isHidden = inp.type === "password";
-      inp.type = isHidden ? "text" : "password";
-      btnEl.innerHTML = isHidden ? EYE_OFF_SVG : EYE_OPEN_SVG;
-    };
-
-    window.switchAuthMode = (mode) => {
-      const isLogin = mode === "login";
-      document.getElementById("loginModeBlock").classList.toggle("hidden", !isLogin);
-      document.getElementById("registerModeBlock").classList.toggle("hidden", isLogin);
-      document.getElementById("authFooterToRegister").classList.toggle("hidden", !isLogin);
-      document.getElementById("authFooterToLogin").classList.toggle("hidden", isLogin);
-    };
-
-    function normalizeLoginEmail(rawInput) {
-      const clean = String(rawInput || "").trim().toLowerCase();
-      if (!clean) return "";
-      return clean.includes("@") ? clean : `${clean}${DEFAULT_USER_DOMAIN}`;
-    }
-
-    function isSuperAdminEmail(email) {
-      return SUPER_ADMIN_EMAILS.includes(String(email || "").toLowerCase().trim());
-    }
-
-    function isCurrentSuperAdmin() {
-      return Boolean(currentUser && isSuperAdminEmail(currentUser.email));
-    }
-
-    function normalizeRoleValue(rawRole) {
-      const r = String(rawRole || "").trim().toLowerCase();
-      if (r === "admin" || r === "editor" || r === "viewer") return r;
-      return "guest";
-    }
-
-    function isGuestUser() {
-      return normalizeRoleValue(currentRole) === "guest";
-    }
-
-    function canEditCases() {
-      const r = normalizeRoleValue(currentRole);
-      return r === "admin" || r === "editor";
-    }
-
-    function applyThemeMode(mode) {
-      const isDark = mode === "dark";
-      document.body.classList.toggle("dark-theme", isDark);
-      const btn = document.getElementById("btnThemeToggle");
-      if (btn) btn.textContent = isDark ? "☀️ Giao diện sáng" : "🌙 Giao diện tối";
-      const metaTheme = document.querySelector('meta[name="theme-color"]');
-      if (metaTheme) metaTheme.setAttribute("content", isDark ? "#090d16" : "#1e293b");
-    }
-
-    window.toggleThemeMode = () => {
-      const nextMode = document.body.classList.contains("dark-theme") ? "light" : "dark";
-      localStorage.setItem("kb_theme_mode", nextMode);
-      applyThemeMode(nextMode);
-    };
-
-    applyThemeMode(localStorage.getItem("kb_theme_mode") === "dark" ? "dark" : "light");
-
-    const emailToKey = (email) => email.toLowerCase().trim().replace(/\./g, ",");
-
-    function isProtectedDefaultSeller(name) {
-      return false;
-    }
-
-    function normalizeSellerList(rawNames) {
-      const seen = new Set();
-      const result = [];
-      const addName = (raw) => {
-        const clean = String(raw || "").trim();
-        if (!clean) return;
-        const key = clean.toUpperCase();
-        if (key === "CHUNG") return; // Bỏ chip CHUNG vì đã có Tất cả Seller
-        if (seen.has(key)) return;
-        seen.add(key);
-        result.push(key);
-      };
-      (rawNames || []).forEach(addName);
-      return result;
-    }
-
-    window.showToast = (msg) => {
-      const t = document.getElementById("toast");
-      t.textContent = msg;
-      t.style.display = "block";
-      setTimeout(() => { t.style.display = "none"; }, 3500);
-    };
-
-    window.openModal = (id) => document.getElementById(id).classList.add("open");
-    window.closeModal = (id) => document.getElementById(id).classList.remove("open");
-
-    window.openLightbox = (src) => {
-      document.getElementById("lightboxImg").src = src;
-      document.getElementById("imageLightbox").classList.add("open");
-    };
-
-    window.handleForgotPassword = async () => {
-      const currentInput = document.getElementById("loginUsername").value.trim();
-      const promptVal = prompt(
-        "Nhập tên đăng nhập hoặc Email của bạn để nhận liên kết đặt lại mật khẩu:",
-        currentInput
-      );
-      if (promptVal === null) return;
-      const email = normalizeLoginEmail(promptVal);
-      if (!email || !email.includes("@")) {
-        alert("Vui lòng nhập đúng tên đăng nhập hoặc địa chỉ Email!");
-        return;
-      }
-      try {
-        await sendPasswordResetEmail(auth, email);
-        alert(`✅ Đã gửi email đặt lại mật khẩu tới địa chỉ:\n${email}\n\nVui lòng kiểm tra hộp thư đến (hoặc mục Spam/Thư rác).`);
-      } catch (err) {
-        let msg = err.message;
-        if (err.code === "auth/user-not-found") {
-          msg = "Không tìm thấy tài khoản nào ứng với Email này.";
-        }
-        alert("Không thể gửi email đặt lại mật khẩu: " + msg);
-      }
-    };
-
-    window.handlePasswordLogin = async (e) => {
-      e.preventDefault();
-      const email = normalizeLoginEmail(document.getElementById("loginUsername").value);
-      const password = document.getElementById("loginPassword").value;
-      const remember = document.getElementById("rememberLoginCheck").checked;
-      const btn = document.getElementById("btnPasswordLogin");
-
-      btn.disabled = true;
-      btn.textContent = "⏳ Đang đăng nhập...";
-      try {
-        await setPersistence(auth, remember ? browserLocalPersistence : browserSessionPersistence);
-        await signInWithEmailAndPassword(auth, email, password);
-      } catch (err) {
-        let msg = err.message;
-        if (err.code === "auth/invalid-credential" || err.code === "auth/wrong-password" || err.code === "auth/user-not-found") {
-          msg = "Không tìm thấy tài khoản. Vui lòng đăng ký lại.";
-          switchAuthMode("register");
-        }
-        alert(msg);
-      } finally {
-        btn.disabled = false;
-        btn.textContent = "Đăng nhập";
-      }
-    };
-
-    window.handlePasswordRegister = async (e) => {
-      e.preventDefault();
-      const email = normalizeLoginEmail(document.getElementById("regUsername").value);
-      const password = document.getElementById("regPassword").value;
-      const confirmPass = document.getElementById("regPasswordConfirm").value;
-
-      if (password !== confirmPass) {
-        alert("Mật khẩu nhập lại không khớp!");
-        return;
-      }
-
-      const btn = document.getElementById("btnPasswordRegister");
-      btn.disabled = true;
-      btn.textContent = "⏳ Đang tạo tài khoản...";
-
-      try {
-        const cred = await createUserWithEmailAndPassword(auth, email, password);
-        const userKey = emailToKey(cred.user.email);
-        await remove(ref(db, `deleted_users/${userKey}`)).catch(() => {});
-
-        const existingSnap = await get(ref(db, `allowed_users/${userKey}`));
-        if (!existingSnap.exists()) {
-          await set(ref(db, `allowed_users/${userKey}`), {
-            email: cred.user.email.toLowerCase(),
-            role: "pending",
-            addedAt: Date.now()
-          });
-        }
-
-        document.getElementById("regUsername").value = "";
-        document.getElementById("regPassword").value = "";
-        document.getElementById("regPasswordConfirm").value = "";
-        showToast("✅ Đã tạo tài khoản Guest thành công!");
-      } catch (err) {
-        if (String(err.message || "").includes("PERMISSION_DENIED") || err.code === "PERMISSION_DENIED") {
-          alert("Tài khoản chưa được cấp quyền: PERMISSION_DENIED: Permission denied");
-          return;
-        }
-        let msg = err.message;
-        if (err.code === "auth/email-already-in-use") {
-          msg = "Tên đăng nhập / Email này đã được đăng ký trước đó. Vui lòng bấm 'Đăng nhập ngay'.";
-        } else if (err.code === "auth/weak-password") {
-          msg = "Mật khẩu phải có ít nhất 6 ký tự.";
-        }
-        alert("Lỗi tạo tài khoản: " + msg);
-      } finally {
-        btn.disabled = false;
-        btn.textContent = "Đăng ký tài khoản";
-      }
-    };
-
-    document.getElementById("btnGoogleLogin").onclick = async () => {
-      const btn = document.getElementById("btnGoogleLogin");
-      btn.disabled = true;
-      try {
-        provider.setCustomParameters({ prompt: "select_account" });
-        await signInWithPopup(auth, provider);
-      } catch (err) {
-        if (err?.code === "auth/popup-closed-by-user") {
-          showToast("Đã đóng cửa sổ chọn tài khoản Google.");
-        } else if (err?.code === "auth/popup-blocked") {
-          alert("Trình duyệt đang chặn popup đăng nhập. Hãy cho phép popup cho trang web rồi thử lại.");
-        } else {
-          alert("Lỗi đăng nhập Google: " + (err?.message || err));
-        }
-      } finally {
-        btn.disabled = false;
-      }
-    };
-
-    function detachDataListeners() {
-      if (unsubSellers) { unsubSellers(); unsubSellers = null; }
-      if (unsubAllowedUsers) { unsubAllowedUsers(); unsubAllowedUsers = null; }
-      if (unsubIssues) { unsubIssues(); unsubIssues = null; }
-      if (unsubPresence) { unsubPresence(); unsubPresence = null; }
-      if (myPresenceRef) {
-        remove(myPresenceRef).catch(() => {});
-        myPresenceRef = null;
-      }
-      presenceMap = {};
-      dataListenersAttached = false;
-    }
-
-    window.togglePresenceDropdown = (e) => {
-      e.stopPropagation();
-      const dd = document.getElementById("presenceDropdown");
-      if (dd) dd.classList.toggle("hidden");
-    };
-
-    document.addEventListener("click", (e) => {
-      const widget = document.getElementById("presenceWidget");
-      const dd = document.getElementById("presenceDropdown");
-      if (widget && dd && !widget.contains(e.target)) {
-        dd.classList.add("hidden");
-      }
-    });
-
-    function renderPresenceList() {
-      const countText = document.getElementById("presenceCountText");
-      const badgeEl = document.getElementById("presenceDropdownBadge");
-      const listEl = document.getElementById("presenceList");
-      if (!countText || !badgeEl || !listEl) return;
-
-      const users = Object.values(presenceMap || {}).filter(u => u && u.email);
-      users.sort((a, b) => (b.lastActive || 0) - (a.lastActive || 0));
-
-      countText.textContent = `${users.length} đang xem`;
-      badgeEl.textContent = `${users.length} online`;
-
-      if (users.length === 0) {
-        listEl.innerHTML = `<div style="padding:14px; text-align:center; color:var(--muted); font-size:12.5px;">Chưa có ai online</div>`;
-        return;
-      }
-
-      listEl.innerHTML = users.map(u => {
-        const isAdm = String(u.role || "").toLowerCase() === "admin" || isSuperAdminEmail(u.email);
-        const roleTag = isAdm
-          ? `<span class="role-tag-super" style="font-size:9px; padding:1px 5px;">ADMIN</span>`
-          : `<span class="role-tag" style="font-size:9px; padding:1px 5px;">${escapeHtml(String(u.role || "VIEWER").toUpperCase())}</span>`;
-        const displayName = u.name || u.email.split("@")[0];
-        return `
-          <div class="presence-item">
-            <div style="min-width:0;">
-              <div class="presence-item-name">
-                <span class="presence-dot" style="width:7px; height:7px; box-shadow:none;"></span>
-                <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${escapeHtml(displayName)}</span>
-                ${roleTag}
-              </div>
-              <div class="presence-item-email">${escapeHtml(u.email)}</div>
-            </div>
-            <div class="presence-item-time">${escapeHtml(u.onlineAt || "--:--")}</div>
-          </div>
-        `;
-      }).join("");
-    }
-
-    function startPresenceTracking() {
-      if (!currentUser || isGuestUser()) return;
-      const userKey = emailToKey(currentUser.email);
-      const now = new Date();
-      const pad = n => String(n).padStart(2, "0");
-      const onlineAt = `${pad(now.getHours())}:${pad(now.getMinutes())}`;
-
-      myPresenceRef = ref(db, `presence/${userKey}`);
-      const payload = {
-        email: String(currentUser.email || "").toLowerCase().trim(),
-        name: currentUser.displayName || String(currentUser.email || "").split("@")[0],
-        role: currentRole || "viewer",
-        onlineAt,
-        lastActive: Date.now()
-      };
-      set(myPresenceRef, payload).catch(err => console.warn("Không ghi được presence:", err));
-      onDisconnect(myPresenceRef).remove().catch(() => {});
-
-      if (currentRole === "admin" && !unsubPresence) {
-        unsubPresence = onValue(ref(db, "presence"), (snap) => {
-          presenceMap = snap.val() || {};
-          renderPresenceList();
-        }, (err) => console.warn("Presence listener warning:", err));
-      }
-    }
-
-    window.logout = async () => {
-      detachDataListeners();
-      try {
-        await signOut(auth);
-      } catch (err) {
-        console.warn("Lỗi đăng xuất:", err);
-      } finally {
-        currentUser = null;
-        currentRole = null;
-        allIssues = [];
-        sellersList = [];
-
-        const passInput = document.getElementById("loginPassword");
-        if (passInput) {
-          passInput.value = "";
-          passInput.type = "password";
-          const toggleBtn = passInput.parentElement?.querySelector(".toggle-pass-btn");
-          if (toggleBtn) toggleBtn.innerHTML = EYE_OPEN_SVG;
-        }
-
-        document.getElementById("appScreen").classList.add("hidden");
-        document.getElementById("loginScreen").classList.remove("hidden");
-        switchAuthMode("login");
-      }
-    };
-
-    function sanitizeUrl(rawUrl) {
-      let s = String(rawUrl || "").trim();
-      if (!s) return "";
-      const urlMatch = s.match(/(https?:\/\/[^\s"'<>]+)/i);
-      if (urlMatch) {
-        s = urlMatch[1];
-      } else {
-        const firstToken = s.split(/\s+/)[0];
-        if (/^[a-z0-9\-]+\.[a-z]{2,}/i.test(firstToken)) {
-          s = "https://" + firstToken;
-        } else {
-          return "";
-        }
-      }
-      return s.replace(/[),.;]+$/, "");
-    }
-
-    function keepExactSheetDate(val) {
-      if (val === null || val === undefined) return "";
-      return String(val).trim();
-    }
-
-    function renderFormattedText(text, highlightQuery = "", extraTerms = []) {
-      let safe = escapeHtml(text || "");
-      // 1. Gạch ngang ~~text~~
-      safe = safe.replace(/~~([^~]+)~~/g, '<del class="strike-text">$1</del>');
-
-      // 2. Link dạng markdown [tên hiển thị](https://...)
-      safe = safe.replace(
-        /\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/gi,
-        '<a href="$2" target="_blank" rel="noopener noreferrer" class="doc-link-btn" onclick="event.stopPropagation()">$1</a>'
-      );
-
-      // 3. Link trần https://... (không nằm trong thuộc tính thẻ HTML)
-      safe = safe.replace(
-        /(^|[\s(>])(https?:\/\/[^\s<>"'\)]+)/gi,
-        '$1<a href="$2" target="_blank" rel="noopener noreferrer" class="doc-link-btn" onclick="event.stopPropagation()">$2</a>'
-      );
-
-      const rawWords = highlightQuery
-        ? highlightQuery.trim().split(/\s+/).filter(w => w.length >= 2 || /^\d+$/.test(w))
-        : [];
-      const allHighlightTerms = Array.from(new Set([...rawWords, ...extraTerms.filter(t => t.length >= 2 || /^\d+$/.test(t))]))
-        .slice(0, 18)
-        .map(w => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
-
-      if (allHighlightTerms.length) {
-        const regex = new RegExp(`(${allHighlightTerms.join("|")})(?![^<]*>)`, "gi");
-        safe = safe.replace(regex, "<mark>$1</mark>");
-      }
-      return safe;
-    }
-
-    function compressImageFile(file, maxWidth = 1280, quality = 0.8) {
-      return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = (e) => {
-          const img = new Image();
-          img.onload = () => {
-            let w = img.width;
-            let h = img.height;
-            if (w > maxWidth) {
-              h = Math.round((h * maxWidth) / w);
-              w = maxWidth;
-            }
-            const canvas = document.createElement("canvas");
-            canvas.width = w;
-            canvas.height = h;
-            const ctx = canvas.getContext("2d");
-            ctx.drawImage(img, 0, 0, w, h);
-            resolve(canvas.toDataURL("image/jpeg", quality));
-          };
-          img.onerror = reject;
-          img.src = e.target.result;
-        };
-        reader.onerror = reject;
-        reader.readAsDataURL(file);
-      });
-    }
-
-    window.handleCaseImagesSelect = async (fileList) => {
-      if (!fileList || fileList.length === 0) return;
-      const files = Array.from(fileList).filter(f => f.type.startsWith("image/"));
-      if (!files.length) return;
-
-      showToast(`⏳ Đang nén và tải lên ${files.length} ảnh...`);
-      for (const file of files) {
-        try {
-          const dataUrl = await compressImageFile(file);
-          currentEditImages.push(dataUrl);
-        } catch (err) {
-          console.error("Lỗi xử lý ảnh:", err);
-        }
-      }
-      document.getElementById("caseImagesInput").value = "";
-      renderEditImagesGrid();
-      showToast(`✅ Đã thêm ${files.length} ảnh vào case!`);
-    };
-
-    document.addEventListener("paste", async (e) => {
-      const editModal = document.getElementById("editModal");
-      if (!editModal.classList.contains("open")) return;
-      const items = e.clipboardData?.items;
-      if (!items) return;
-
-      const imageFiles = [];
-      for (const item of items) {
-        if (item.type.startsWith("image/")) {
-          const file = item.getAsFile();
-          if (file) imageFiles.push(file);
-        }
-      }
-      if (imageFiles.length > 0) {
-        e.preventDefault();
-        await handleCaseImagesSelect(imageFiles);
-      }
-    });
-
-    window.removeEditImage = (index) => {
-      currentEditImages.splice(index, 1);
-      renderEditImagesGrid();
-    };
-
-    function renderEditImagesGrid() {
-      const grid = document.getElementById("editImagesPreviewGrid");
-      if (!currentEditImages.length) {
-        grid.innerHTML = "";
-        return;
-      }
-      grid.innerHTML = currentEditImages.map((src, idx) => `
-        <div class="image-thumb-card">
-          <img src="${src}" alt="Ảnh ${idx + 1}" onclick="openLightbox('${src}')" title="Bấm để phóng to" />
-          <button type="button" class="image-remove-btn" onclick="removeEditImage(${idx})" title="Xóa ảnh này">✕</button>
-        </div>
+    function renderSellerPills() {
+      const wrap = document.getElementById("sellerPills");
+      wrap.innerHTML = SELLERS.map(s => `
+        <button type="button" class="pill ${s === selectedSeller ? "active" : ""}" onclick="selectSeller('${s}')">
+          ${s === "ALL" ? "Tất cả Seller" : s}
+        </button>
       `).join("");
     }
 
-    onAuthStateChanged(auth, async (user) => {
-      const loadingEl = document.getElementById("loadingScreen");
-      const hideLoading = () => { if (loadingEl) loadingEl.classList.add("hidden"); };
-      if (!user) {
-        detachDataListeners();
-        currentUser = null;
-        currentRole = null;
-        hideLoading();
-        document.getElementById("loginScreen").classList.remove("hidden");
-        document.getElementById("appScreen").classList.add("hidden");
-        return;
-      }
-
-      try {
-        await user.reload();
-      } catch (reloadErr) {
-        await signOut(auth).catch(() => {});
-        currentUser = null;
-        currentRole = null;
-        hideLoading();
-        document.getElementById("loginScreen").classList.remove("hidden");
-        document.getElementById("appScreen").classList.add("hidden");
-        switchAuthMode("register");
-        alert("Không tìm thấy tài khoản. Vui lòng đăng ký lại.");
-        return;
-      }
-
-      currentUser = user;
-      const userKey = emailToKey(user.email);
-
-      try {
-        if (isSuperAdminEmail(user.email)) {
-          await update(ref(db, `allowed_users/${userKey}`), {
-            email: user.email.toLowerCase().trim(),
-            role: "admin",
-            isSuperAdmin: true
-          });
-          currentRole = "admin";
-          enterAppWithCurrentRole();
-          return;
-        }
-
-        const userRef = ref(db, `allowed_users/${userKey}`);
-        const userSnap = await get(userRef);
-        let existedOnLogin = false;
-
-        if (!userSnap.exists()) {
-          const deletedSnap = await get(ref(db, `deleted_users/${userKey}`)).catch(() => null);
-          if (deletedSnap && deletedSnap.exists()) {
-            await signOut(auth).catch(() => {});
-            currentUser = null;
-            currentRole = null;
-            hideLoading();
-        document.getElementById("loginScreen").classList.remove("hidden");
-            document.getElementById("appScreen").classList.add("hidden");
-            switchAuthMode("register");
-            alert("Không tìm thấy tài khoản. Vui lòng đăng ký lại.");
-            return;
-          }
-
-          await set(userRef, {
-            email: user.email.toLowerCase(),
-            role: "pending",
-            addedAt: Date.now()
-          });
-          currentRole = "guest";
-          existedOnLogin = true;
-        } else {
-          currentRole = normalizeRoleValue(userSnap.val().role);
-          existedOnLogin = true;
-        }
-
-        enterAppWithCurrentRole();
-
-        onValue(userRef, async (liveSnap) => {
-          if (!currentUser) return;
-
-          if (!liveSnap.exists() && existedOnLogin) {
-            existedOnLogin = false;
-            await signOut(auth).catch(() => {});
-            currentUser = null;
-            currentRole = null;
-            hideLoading();
-        document.getElementById("loginScreen").classList.remove("hidden");
-            document.getElementById("appScreen").classList.add("hidden");
-            switchAuthMode("register");
-            alert("Không tìm thấy tài khoản. Vui lòng đăng ký lại.");
-            return;
-          }
-
-          const liveRole = liveSnap.exists() ? normalizeRoleValue(liveSnap.val().role) : "guest";
-          if (liveRole !== currentRole) {
-            currentRole = liveRole;
-            enterAppWithCurrentRole();
-            if (!isGuestUser()) {
-              showToast(`🎉 Admin đã cấp quyền ${currentRole.toUpperCase()} cho tài khoản của bạn!`);
-            }
-          }
-        });
-      } catch (e) {
-        const isPermDenied =
-          String(e?.message || "").includes("PERMISSION_DENIED") ||
-          e?.code === "PERMISSION_DENIED";
-
-        await signOut(auth).catch(() => {});
-        currentUser = null;
-        currentRole = null;
-        document.getElementById("appScreen").classList.add("hidden");
-        hideLoading();
-        document.getElementById("loginScreen").classList.remove("hidden");
-        switchAuthMode("login");
-
-        if (isPermDenied) {
-          alert("Tài khoản chưa được cấp quyền đọc dữ liệu trên Firebase. Phiên đã được đăng xuất để bạn thử tài khoản khác.");
-        } else {
-          alert("Lỗi khởi tạo phiên đăng nhập: " + (e?.message || e));
-        }
-      }
-    });
-
-    function enterAppWithCurrentRole() {
-      const loadingEl = document.getElementById("loadingScreen");
-      if (loadingEl) loadingEl.classList.add("hidden");
-      document.getElementById("loginScreen").classList.add("hidden");
-      document.getElementById("appScreen").classList.remove("hidden");
-
-      const isSuper = isCurrentSuperAdmin();
-      const guest = isGuestUser();
-      const canEdit = canEditCases();
-
-      document.getElementById("userEmailDisplay").textContent = currentUser.email;
-      const roleTagEl = document.getElementById("userRoleDisplay");
-      if (isSuper) {
-        roleTagEl.textContent = "SUPER ADMIN";
-        roleTagEl.className = "role-tag-super";
-      } else if (guest) {
-        roleTagEl.textContent = "GUEST";
-        roleTagEl.className = "role-tag-guest";
-      } else {
-        roleTagEl.textContent = currentRole.toUpperCase();
-        roleTagEl.className = "role-tag";
-      }
-
-      document.getElementById("guestNoticeBanner").classList.toggle("hidden", !guest);
-      const isAdminRole = !guest && currentRole === "admin";
-      document.getElementById("btnAdminPanel").classList.toggle("hidden", !isAdminRole);
-      const presenceWidgetEl = document.getElementById("presenceWidget");
-      if (presenceWidgetEl) {
-        presenceWidgetEl.classList.toggle("hidden", !isAdminRole);
-        if (!isAdminRole) {
-          document.getElementById("presenceDropdown")?.classList.add("hidden");
-        }
-      }
-      document.getElementById("adminDangerZone").classList.toggle("hidden", !isSuper);
-      document.getElementById("btnExportExcel").classList.toggle("hidden", guest);
-      document.getElementById("btnAddNewLog").classList.toggle("hidden", !canEdit);
-      document.getElementById("btnBatchNormalize").classList.toggle("hidden", !canEdit);
-      document.getElementById("btnDeduplicate").classList.toggle("hidden", !canEdit);
-
-      const hintEl = document.getElementById("logHintText");
-      if (hintEl) hintEl.classList.toggle("hidden", !canEdit);
-
-      if (guest) {
-        detachDataListeners();
-        allIssues = [];
-        sellersList = [];
-        document.getElementById("totalBadgeCount").textContent = "0";
-        renderSellerBar();
-        updateFilterDropdowns();
-        refreshCurrentTabView();
-        return;
-      }
-
-      if (!dataListenersAttached) {
-        dataListenersAttached = true;
-        startPresenceTracking();
-
-        unsubSellers = onValue(ref(db, "sellers"), (snap) => {
-          const val = snap.val();
-          const rawNames = val ? Object.values(val).map(x => x?.name).filter(Boolean) : [];
-          sellersList = normalizeSellerList(rawNames);
-          if (!sellersList.includes(selectedSeller) && selectedSeller !== "ALL") {
-            selectedSeller = "ALL";
-          }
-          renderSellerBar();
-          renderAdminSellers();
-        });
-
-        unsubAllowedUsers = onValue(ref(db, "allowed_users"), (snap) => {
-          allowedUsersMap = snap.val() || {};
-          renderAdminUsers();
-        });
-
-        unsubIssues = onValue(ref(db, "issues"), (snap) => {
-          const val = snap.val() || {};
-          allIssues = Object.entries(val).map(([id, raw], idx) => {
-            const auto = (!raw.cause && !raw.checkGuide)
-              ? (parseNineSections(raw.symptom) || parseNineSections(raw.solution))
-              : null;
-            const rawAuthor = (raw.author || "").trim();
-            const cleanAuthor = (rawAuthor && !rawAuthor.includes("@") && rawAuthor !== "duc.hn") ? rawAuthor : "";
-            const exactDate = keepExactSheetDate(raw.date);
-
-            let sheetOrder = Number(raw.orderIndex);
-            if (isNaN(sheetOrder)) {
-              const rowMatch = String(id).match(/_r(\d+)$/i);
-              sheetOrder = rowMatch ? Number(rowMatch[1]) : (idx + 1);
-            }
-
-            const item = {
-              id,
-              ...raw,
-              _orderIndex: sheetOrder,
-              date: exactDate,
-              module: raw.module || (auto ? auto.system : "") || "",
-              mainMenu: raw.mainMenu || "",
-              subMenu: raw.subMenu || "",
-              symptom: auto ? (auto.symptom || raw.symptom || "") : (raw.symptom || ""),
-              cause: auto ? (auto.cause || "") : (raw.cause || ""),
-              rule: auto ? (auto.rule || "") : (raw.rule || ""),
-              checkGuide: auto ? (auto.checkGuide || "") : (raw.checkGuide || ""),
-              solution: auto ? (auto.solution || "") : (raw.solution || ""),
-              rootCause: auto ? (auto.rootCause || "") : (raw.rootCause || ""),
-              tickets: auto ? (auto.tickets || "") : (raw.tickets || ""),
-              notes: auto ? (auto.notes || "") : (raw.notes || ""),
-              author: cleanAuthor,
-              docLink: sanitizeUrl(raw.docLink),
-              images: Array.isArray(raw.images) ? raw.images.filter(Boolean) : []
-            };
-            item._normMod = normalizeText(`${item.module} ${item.mainMenu} ${item.subMenu}`);
-            item._normSym = normalizeText(item.symptom.replace(/~~/g, ""));
-            item._normSol = normalizeText(`${item.checkGuide} ${item.solution}`.replace(/~~/g, ""));
-            item._normAuthor = normalizeText(item.author);
-            item._normExtra = normalizeText(`${item.date} ${item.cause} ${item.rule} ${item.rootCause} ${item.tickets} ${item.notes} ${item.contact} ${item.author}`.replace(/~~/g, ""));
-            item._normAll = `${item._normMod} ${item._normSym} ${item._normSol} ${item._normExtra}`;
-            return item;
-          });
-
-          buildLocalSearchIndex(allIssues);
-          document.getElementById("totalBadgeCount").textContent = allIssues.length;
-          const adminCountEl = document.getElementById("adminTotalIssuesText");
-          if (adminCountEl) adminCountEl.textContent = allIssues.length;
-          updateFilterDropdowns();
-          refreshCurrentTabView();
-        });
-      }
-    }
-
-    window.quickToggleOutdated = async (id) => {
-      if (!canEditCases()) return;
-      const item = allIssues.find(x => x.id === id);
-      if (!item) return;
-      const nextState = !(item.outdated === true || item.outdated === "true");
-      try {
-        await update(ref(db, `issues/${id}`), {
-          outdated: nextState,
-          updatedAt: Date.now(),
-          updatedBy: currentUser.email
-        });
-        showToast(nextState ? "⚠️ Đã chuyển sang Rule cũ (Gạch ngang)" : "✅ Đã khôi phục thành Rule mới (Đang áp dụng)");
-      } catch (e) {
-        alert("Lỗi cập nhật trạng thái: " + e.message);
-      }
-    };
-
-    window.switchMainTab = (tab) => {
-      activeMainTab = tab;
-      document.getElementById("tabBtnQuick").classList.toggle("active", tab === "quick");
-      document.getElementById("tabBtnLog").classList.toggle("active", tab === "log");
-      document.getElementById("quickTabView").classList.toggle("hidden", tab !== "quick");
-      document.getElementById("logTabView").classList.toggle("hidden", tab !== "log");
-      refreshCurrentTabView();
-    };
-
-    function refreshCurrentTabView() {
-      if (activeMainTab === "quick") runQuickSearch();
-      else renderLogTable();
-    }
-
-    function renderSellerBar() {
-      const bar = document.getElementById("sellerBar");
-      if (isGuestUser()) {
-        bar.innerHTML = `<span class="seller-label">Seller:</span><span style="font-size:12.5px; color:var(--muted);">Chưa có dữ liệu (Tài khoản Guest)</span>`;
-        return;
-      }
-      let html = `<span class="seller-label">Seller:</span>`;
-      html += `<button class="seller-chip ${selectedSeller === 'ALL' ? 'active' : ''}" onclick="selectSeller('ALL')">🌐 Tất cả Seller</button>`;
-      sellersList.forEach(s => {
-        if (String(s || "").trim().toUpperCase() === "CHUNG") return;
-        const active = selectedSeller === s ? "active" : "";
-        html += `<button class="seller-chip ${active}" onclick="selectSeller('${s}')">${s}</button>`;
-      });
-      bar.innerHTML = html;
-    }
-
-    window.selectSeller = (seller) => {
-      if (isGuestUser()) return;
+    function selectSeller(seller) {
       selectedSeller = seller;
-      localStorage.setItem("kb_selected_seller", seller);
-      logCurrentPage = 1;
-      renderSellerBar();
-      updateFilterDropdowns();
-      refreshCurrentTabView();
-    };
-
-    function normFilterKey(str) {
-      return normalizeText(String(str || "")).replace(/\s+/g, " ").trim();
+      renderSellerPills();
+      applyFilters();
     }
 
-    function updateFilterDropdowns() {
-      const modMap = new Map();
-      const menuMap = new Map();
-      const authors = new Set();
-
-      const addGrouped = (map, rawVal) => {
-        const label = String(rawVal || "").replace(/\s+/g, " ").trim();
-        if (!label) return;
-        const key = normFilterKey(label);
-        if (!key) return;
-        if (!map.has(key)) {
-          map.set(key, { key, label, count: 1 });
-        } else {
-          map.get(key).count += 1;
-        }
-      };
-
-      allIssues.forEach(item => {
-        if (selectedSeller === "ALL" || (item.seller || "CHUNG") === selectedSeller) {
-          addGrouped(modMap, item.module);
-          addGrouped(menuMap, item.mainMenu);
-          if (item.author) authors.add(item.author.trim());
-        }
-      });
-
-      const sortedMods = Array.from(modMap.values()).sort((a, b) => a.label.localeCompare(b.label, "vi"));
-      const sortedMenus = Array.from(menuMap.values()).sort((a, b) => a.label.localeCompare(b.label, "vi"));
-      const sortedAuthors = Array.from(authors).sort((a, b) => a.localeCompare(b, "vi"));
-
-      const datalist = document.getElementById("authorSuggestionsList");
-      if (datalist) {
-        datalist.innerHTML = sortedAuthors.map(a => `<option value="${escapeHtml(a)}"></option>`).join("");
-      }
-
-      ["quickModuleFilter", "logModuleFilter"].forEach(id => {
-        const el = document.getElementById(id);
-        const cur = normFilterKey(el.value);
-        el.innerHTML = `<option value="">Tất cả Hệ thống (${sortedMods.length})</option>` +
-          sortedMods.map(m => `<option value="${escapeHtml(m.key)}">${escapeHtml(m.label)} (${m.count})</option>`).join("");
-        el.value = modMap.has(cur) ? cur : "";
-      });
-
-      ["quickMainMenuFilter", "logMainMenuFilter"].forEach(id => {
-        const el = document.getElementById(id);
-        const cur = normFilterKey(el.value);
-        el.innerHTML = `<option value="">Tất cả Menu chính (${sortedMenus.length})</option>` +
-          sortedMenus.map(m => `<option value="${escapeHtml(m.key)}">📂 ${escapeHtml(m.label)} (${m.count})</option>`).join("");
-        el.value = menuMap.has(cur) ? cur : "";
-      });
-    }
-
+    // =========================================================================
+    // LỌC & HIỂN THỊ DỮ LIỆU
+    // =========================================================================
     function normalizeText(str) {
-      return (str || "")
+      return String(str || "")
         .toLowerCase()
         .normalize("NFD")
-        .replace(/[\u0300-\u036f]/g, "")
-        .replace(/đ/g, "d");
+        .replace(/[̀-ͯ]/g, "")
+        .trim();
     }
 
-    function isEmptyTemplateItem(item) {
-      const hasImages = Array.isArray(item.images) && item.images.length > 0;
-      if (hasImages || item.docLink || item.contact) return false;
-      const combined = [
-        item.symptom, item.cause, item.rule, item.checkGuide,
-        item.solution, item.rootCause, item.tickets, item.notes
-      ].join(" ");
-      const stripped = combined
-        .replace(/1[\.\:\)]\s*(?:kh\s*báo\s*lỗi|triệu\s*chứng|vấn\s*đề)\s*[:\-]?/gi, "")
-        .replace(/2[\.\:\)]\s*(?:hệ\s*thống\s*liên\s*quan|phân\s*hệ|hệ\s*thống)\s*[:\-]?/gi, "")
-        .replace(/3[\.\:\)]\s*(?:nguyên\s*nhân\s*gây\s*ra|nguyên\s*nhân)\s*[:\-]?/gi, "")
-        .replace(/4[\.\:\)]\s*(?:rule\s*hệ\s*thống\s*áp\s*dụng|rule\s*hệ\s*thống|rule)\s*[:\-]?/gi, "")
-        .replace(/5[\.\:\)]\s*(?:hdan\s*check\s*lỗi|hướng\s*dẫn\s*check\s*lỗi|check\s*lỗi)\s*[:\-]?/gi, "")
-        .replace(/6[\.\:\)]\s*(?:xử\s*lý\s*hiện\s*tại(?:\s*\(case\s*by\s*case\))?|xử\s*lý\s*hiện\s*tại|cách\s*xử\s*lý)\s*[:\-]?/gi, "")
-        .replace(/7[\.\:\)]\s*(?:xử\s*lý\s*hệ\s*thống\s*triệt\s*để(?:\s*\(root\s*cause\))?(?:\s*cần\s*làm)?|root\s*cause)\s*[:\-]?/gi, "")
-        .replace(/8[\.\:\)]\s*(?:ticket\s*liên\s*quan|ticket)\s*[:\-]?/gi, "")
-        .replace(/9[\.\:\)]\s*(?:ghi\s*chú|lưu\s*ý)\s*[:\-]?/gi, "")
-        .replace(/[\s\.\:\-\(\)\[\]\/,;_~]/g, "");
-      return stripped.length === 0;
-    }
+    function applyFilters() {
+      const rawQuery = document.getElementById("searchInput").value.trim();
+      const q = normalizeText(rawQuery);
+      const hideOld = document.getElementById("hideOldToggle").checked;
 
-    function parseNineSections(rawText) {
-      const text = String(rawText || "").trim();
-      if (!text) return null;
-      const hasTemplate = /(?:^|\n|\s)1[\.\:\)]\s*(?:kh|khách|báo lỗi|triệu chứng)/i.test(text) ||
-                          /(?:^|\n|\s)(?:5|6)[\.\:\)]\s*(?:hdan|hướng dẫn|xử lý)/i.test(text);
-      if (!hasTemplate) return null;
-
-      const markers = [
-        { key: "symptom",    regex: /(?:^|\n|\s)1[\.\:\)]\s*(?:kh\s*báo\s*lỗi|triệu\s*chứng|vấn\s*đề)\s*[:\-]?\s*/i },
-        { key: "system",     regex: /(?:^|\n|\s)2[\.\:\)]\s*(?:hệ\s*thống\s*liên\s*quan|phân\s*hệ|hệ\s*thống)\s*[:\-]?\s*/i },
-        { key: "cause",      regex: /(?:^|\n|\s)3[\.\:\)]\s*(?:nguyên\s*nhân\s*gây\s*ra|nguyên\s*nhân)\s*[:\-]?\s*/i },
-        { key: "rule",       regex: /(?:^|\n|\s)4[\.\:\)]\s*(?:rule\s*hệ\s*thống\s*áp\s*dụng|rule\s*hệ\s*thống|rule)\s*[:\-]?\s*/i },
-        { key: "checkGuide", regex: /(?:^|\n|\s)5[\.\:\)]\s*(?:hdan\s*check\s*lỗi|hướng\s*dẫn\s*check\s*lỗi|check\s*lỗi)\s*[:\-]?\s*/i },
-        { key: "solution",   regex: /(?:^|\n|\s)6[\.\:\)]\s*(?:xử\s*lý\s*hiện\s*tại(?:\s*\(case\s*by\s*case\))?|xử\s*lý\s*hiện\s*tại|cách\s*xử\s*lý)\s*[:\-]?\s*/i },
-        { key: "rootCause",  regex: /(?:^|\n|\s)7[\.\:\)]\s*(?:xử\s*lý\s*hệ\s*thống\s*triệt\s*để(?:\s*\(root\s*cause\))?(?:\s*cần\s*làm)?|root\s*cause)\s*[:\-]?\s*/i },
-        { key: "tickets",    regex: /(?:^|\n|\s)8[\.\:\)]\s*(?:ticket\s*liên\s*quan|ticket)\s*[:\-]?\s*/i },
-        { key: "notes",      regex: /(?:^|\n|\s)9[\.\:\)]\s*(?:ghi\s*chú|lưu\s*ý)\s*[:\-]?\s*/i }
-      ];
-
-      const found = [];
-      markers.forEach(m => {
-        const match = m.regex.exec(text);
-        if (match) {
-          found.push({ key: m.key, start: match.index, contentStart: match.index + match[0].length });
-        }
-      });
-
-      if (found.length < 2) return null;
-      found.sort((a, b) => a.start - b.start);
-
-      const result = {
-        symptom: "", system: "", cause: "", rule: "",
-        checkGuide: "", solution: "", rootCause: "", tickets: "", notes: ""
-      };
-      for (let i = 0; i < found.length; i++) {
-        const end = (i + 1 < found.length) ? found[i + 1].start : text.length;
-        result[found[i].key] = text.slice(found[i].contentStart, end).trim();
-      }
-      return result;
-    }
-
-    window.resetAllIssuesDatabase = async () => {
-      if (!isCurrentSuperAdmin()) {
-        alert("⛔ Từ chối truy cập: Chỉ tài khoản SUPER ADMIN mới được thực hiện thao tác xóa toàn bộ dữ liệu!");
-        return;
-      }
-      if (allIssues.length === 0) {
-        alert("Database hiện đang trống, không có dữ liệu để xóa.");
-        return;
-      }
-      const confirmText = prompt(
-        `⚠️ CẢNH BÁO: Bạn đang chuẩn bị XÓA VĨNH VIỄN toàn bộ ${allIssues.length} case trên hệ thống để cập nhật lại từ đầu.\n\nNhập chính xác cụm từ "XOA TAT CA" vào ô bên dưới để xác nhận:`
-      );
-      if (confirmText === null) return;
-      if (confirmText.trim().toUpperCase() !== "XOA TAT CA") {
-        alert("Chuỗi xác nhận không khớp. Đã hủy thao tác xóa dữ liệu.");
-        return;
-      }
-      const btn = document.getElementById("btnResetAllIssues");
-      btn.disabled = true;
-      btn.textContent = "⏳ Đang xóa toàn bộ dữ liệu...";
-      try {
-        await remove(ref(db, "issues"));
-        closeModal("adminModal");
-        showToast("🗑️ Đã xóa sạch toàn bộ dữ liệu trên hệ thống.");
-      } catch (e) {
-        alert("Lỗi khi xóa dữ liệu: " + e.message);
-      } finally {
-        btn.disabled = false;
-        btn.textContent = "🗑️ Xóa toàn bộ dữ liệu để đồng bộ lại";
-      }
-    };
-
-    window.deduplicateDatabase = async () => {
-      if (!canEditCases() || allIssues.length === 0) return;
-      const seenMap = new Map();
-      const deleteIds = [];
-      let emptyTemplateCount = 0;
-      let duplicateCount = 0;
-
-      const sorted = [...allIssues].sort((a, b) => {
-        const scoreA = (a.images?.length || 0) * 10 + (a.author ? 3 : 0) + (a.solution ? 2 : 0) + (a.cause ? 2 : 0);
-        const scoreB = (b.images?.length || 0) * 10 + (b.author ? 3 : 0) + (b.solution ? 2 : 0) + (b.cause ? 2 : 0);
-        return scoreB - scoreA;
-      });
-
-      for (const item of sorted) {
-        if (isEmptyTemplateItem(item)) {
-          deleteIds.push(item.id);
-          emptyTemplateCount++;
-          continue;
-        }
-        const fingerprint = `${normalizeText(item.seller || "CHUNG").trim()}||${normalizeText(item.module).replace(/\s+/g, " ").trim()}||${normalizeText(item.symptom).replace(/\s+/g, " ").trim()}||${normalizeText(item.solution).replace(/\s+/g, " ").trim()}`;
-        if (seenMap.has(fingerprint)) {
-          deleteIds.push(item.id);
-          duplicateCount++;
-        } else {
-          seenMap.set(fingerprint, item.id);
-        }
-      }
-
-      if (deleteIds.length === 0) {
-        alert("✅ Không phát hiện dòng trùng lặp hay dòng khung mẫu trống nào trên hệ thống!");
-        return;
-      }
-
-      const remainingCount = allIssues.length - deleteIds.length;
-      if (!confirm(
-        `Kết quả quét trên tổng số ${allIssues.length} dòng:\n` +
-        `• Dòng khung mẫu trống (chỉ có tiêu đề 1..9): ${emptyTemplateCount} dòng\n` +
-        `• Dòng bị trùng nội dung: ${duplicateCount} dòng\n\n` +
-        `Tổng cộng sẽ xóa ${deleteIds.length} dòng thừa và giữ lại ${remainingCount} case chuẩn.\n\nBạn có chắc chắn muốn thực hiện không?`
-      )) return;
-
-      const btn = document.getElementById("btnDeduplicate");
-      btn.disabled = true;
-      btn.textContent = `⏳ Đang xóa ${deleteIds.length} dòng...`;
-      try {
-        const chunkSize = 500;
-        for (let i = 0; i < deleteIds.length; i += chunkSize) {
-          const batchDeletes = {};
-          deleteIds.slice(i, i + chunkSize).forEach(id => { batchDeletes[`issues/${id}`] = null; });
-          await update(ref(db), batchDeletes);
-        }
-        showToast(`🧹 Đã xóa ${emptyTemplateCount} mẫu trống & ${duplicateCount} dòng trùng! Còn lại ${remainingCount} case.`);
-      } catch (e) {
-        alert("Lỗi khi dọn dữ liệu: " + e.message);
-      } finally {
-        btn.disabled = false;
-        btn.textContent = "🧹 Lọc dòng trùng & mẫu trống";
-      }
-    };
-
-    window.batchNormalizeExistingData = async () => {
-      if (!canEditCases()) return;
-      const candidates = allIssues.filter(item =>
-        !item.cause && !item.checkGuide && (parseNineSections(item.symptom) !== null || parseNineSections(item.solution) !== null)
-      );
-      if (candidates.length === 0) {
-        alert("Tất cả dữ liệu hiện tại đã được tách chuẩn rồi!");
-        return;
-      }
-      if (!confirm(`Hệ thống phát hiện ${candidates.length} case cũ chưa được tách rời 9 mục trên database. Bạn có muốn tự động tách và cập nhật toàn bộ ngay bây giờ không?`)) return;
-
-      const btn = document.getElementById("btnBatchNormalize");
-      btn.disabled = true;
-      btn.textContent = "⏳ Đang chuẩn hóa...";
-      try {
-        const chunkSize = 400;
-        for (let i = 0; i < candidates.length; i += chunkSize) {
-          const updates = {};
-          candidates.slice(i, i + chunkSize).forEach(item => {
-            const parsed = parseNineSections(item.symptom) || parseNineSections(item.solution);
-            if (parsed) {
-              updates[`issues/${item.id}/module`] = item.module || parsed.system || "";
-              updates[`issues/${item.id}/symptom`] = parsed.symptom || item.symptom || "";
-              updates[`issues/${item.id}/cause`] = parsed.cause;
-              updates[`issues/${item.id}/rule`] = parsed.rule;
-              updates[`issues/${item.id}/checkGuide`] = parsed.checkGuide;
-              updates[`issues/${item.id}/solution`] = parsed.solution;
-              updates[`issues/${item.id}/rootCause`] = parsed.rootCause;
-              updates[`issues/${item.id}/tickets`] = parsed.tickets;
-              updates[`issues/${item.id}/notes`] = parsed.notes;
-            }
-          });
-          await update(ref(db), updates);
-        }
-        showToast(`✨ Đã chuẩn hóa xong ${candidates.length} case sang mẫu 9 mục!`);
-      } catch (e) {
-        alert("Lỗi khi chuẩn hóa: " + e.message);
-      } finally {
-        btn.disabled = false;
-        btn.textContent = "✨ Chuẩn hóa tách 9 mục hàng loạt";
-      }
-    };
-
-    // TAB 1: TRA CỨU NHANH & TỔNG HỢP PHƯƠNG ÁN
-    function syncClearButtonVisibility(inputId, btnId) {
-      const input = document.getElementById(inputId);
-      const btn = document.getElementById(btnId);
-      if (!input || !btn) return;
-      btn.classList.toggle("visible", input.value.length > 0);
-    }
-
-    window.handleQuickSearchInput = () => {
-      syncClearButtonVisibility("quickSearchInput", "btnClearQuickSearch");
-      clearTimeout(quickTimer);
-      quickTimer = setTimeout(runQuickSearch, 150);
-    };
-
-    window.clearQuickSearchText = () => {
-      const input = document.getElementById("quickSearchInput");
-      input.value = "";
-      syncClearButtonVisibility("quickSearchInput", "btnClearQuickSearch");
-      input.focus();
-      runQuickSearch();
-    };
-
-    window.clearQuickSearch = () => {
-      document.getElementById("quickSearchInput").value = "";
-      syncClearButtonVisibility("quickSearchInput", "btnClearQuickSearch");
-      document.getElementById("quickModuleFilter").value = "";
-      document.getElementById("quickMainMenuFilter").value = "";
-      document.getElementById("quickAuthorFilter").value = "";
-      runQuickSearch();
-    };
-
-    window.applySuggestionModule = (mod) => {
-      document.getElementById("quickModuleFilter").value = normFilterKey(mod);
-      runQuickSearch();
-    };
-
-    window.runQuickSearch = () => {
-      syncClearButtonVisibility("quickSearchInput", "btnClearQuickSearch");
-      const container = document.getElementById("quickResultsContainer");
-      const synonymBar = document.getElementById("synonymHintBar");
-
-      if (isGuestUser()) {
-        if (synonymBar) synonymBar.classList.add("hidden");
-        container.innerHTML = `
-          <div class="empty-search-state">
-            <div style="font-size:32px; margin-bottom:8px;">🔒</div>
-            <div style="font-size:15px; font-weight:600; color:var(--text-strong); margin-bottom:4px;">Chưa có dữ liệu khả dụng</div>
-            <div>Tài khoản Guest chưa được cấp quyền xem dữ liệu. Sau khi Admin phân quyền, dữ liệu sẽ hiển thị tại đây.</div>
-          </div>
-        `;
-        return;
-      }
-
-      const rawQuery = document.getElementById("quickSearchInput").value.trim();
-      const modFilter = document.getElementById("quickModuleFilter").value;
-      const menuFilter = document.getElementById("quickMainMenuFilter").value;
-      const authorFilterNorm = normalizeText(document.getElementById("quickAuthorFilter").value.trim());
-
-      const profile = buildSemanticQueryProfile(rawQuery);
-
-      if (synonymBar) {
-        if (profile.matchedGroups.length > 0) {
-          const chips = profile.matchedGroups
-            .slice(0, 3)
-            .map(grp => `<span class="synonym-chip">${escapeHtml(grp.slice(0, 5).join(" / "))}</span>`)
-            .join("");
-          synonymBar.innerHTML = `<span>🧠 Đang mở rộng ngữ nghĩa nghiệp vụ:</span> ${chips}`;
-          synonymBar.classList.remove("hidden");
-        } else {
-          synonymBar.classList.add("hidden");
-          synonymBar.innerHTML = "";
-        }
-      }
-
-      if (!rawQuery && !modFilter && !menuFilter && !authorFilterNorm) {
-        lastSynthesizedPlanText = "";
-        const modCounts = {};
-        allIssues.forEach(item => {
-          if (selectedSeller === "ALL" || (item.seller || "CHUNG") === selectedSeller) {
-            if (item.module) modCounts[item.module] = (modCounts[item.module] || 0) + 1;
-          }
-        });
-        const topMods = Object.entries(modCounts).sort((a, b) => b[1] - a[1]).slice(0, 12);
-        const pillsHtml = topMods.map(([m, c]) =>
-          `<button class="suggestion-pill" onclick="applySuggestionModule('${escapeHtml(m)}')">${escapeHtml(m)} (${c})</button>`
-        ).join("");
-
-        container.innerHTML = `
-          <div class="empty-search-state">
-            <div style="font-size:32px; margin-bottom:8px;">🔎</div>
-            <div style="font-size:15px; font-weight:600; color:var(--text-strong); margin-bottom:4px;">
-              Dán câu hỏi hoặc mô tả lỗi của User để tự động tổng hợp phương án & gợi ý Top 5 case
-            </div>
-            <div>Hỗ trợ hiểu từ đồng nghĩa nghiệp vụ (ERP, WMS, POS, Payment, kẹt đơn, mã giảm giá, hóa đơn...) và tự động ưu tiên Rule đang áp dụng.</div>
-            ${pillsHtml ? `<div style="margin-top:18px; font-size:12px; font-weight:600; text-transform:uppercase;">Hoặc lọc nhanh theo hệ thống phổ biến:</div><div class="module-suggestions">${pillsHtml}</div>` : ""}
-          </div>
-        `;
-        return;
-      }
-
-      const scored = [];
-      for (const item of allIssues) {
-        const itemSeller = item.seller || "CHUNG";
-        if (selectedSeller !== "ALL" && itemSeller !== selectedSeller) continue;
-        if (modFilter && normFilterKey(item.module) !== modFilter) continue;
-        if (menuFilter && normFilterKey(item.mainMenu) !== menuFilter) continue;
-        if (authorFilterNorm && !item._normAuthor.includes(authorFilterNorm)) continue;
-
-        if (!profile.norm) {
-          const isOld = item.outdated === true || item.outdated === "true";
-          scored.push({ item, score: isOld ? 0.8 : 1.2, pct: 100 });
-          continue;
-        }
-
-        const { score, pct } = scoreIssueAgainstProfile(item, profile);
-        if (score > 0) scored.push({ item, score, pct });
-      }
-
-      scored.sort((a, b) => (b.score - a.score) || ((b.item._orderIndex || 0) - (a.item._orderIndex || 0)));
-      const topResults = scored.slice(0, 5);
-
-      if (topResults.length === 0) {
-        lastSynthesizedPlanText = "";
-        container.innerHTML = `<div class="empty-search-state">Không tìm thấy case nào khớp với ngữ cảnh hiện tại. Thử rút gọn bớt câu hỏi hoặc chuyển sang <b>🌐 Tất cả Seller</b>.</div>`;
-        return;
-      }
-
-      const plan = rawQuery ? synthesizeActionPlan(rawQuery, topResults) : null;
-      const synthesisHtml = plan ? `
-        <div class="synthesis-box">
-          <div class="synthesis-header">
-            <div class="synthesis-title">
-              <span>💡 Phương án xử lý gợi ý</span>
-              <span class="match-badge">Tổng hợp từ ${plan.usedCount} case sát nhất</span>
-            </div>
-            <div style="display:flex; gap:6px; flex-wrap:wrap;">
-              <button class="btn btn-outline btn-sm" onclick="openDetailModal('${plan.primary.id}')">🔍 Mở case #1 chi tiết</button>
-              <button class="btn btn-primary btn-sm" onclick="copySynthesizedPlan()">📋 Copy phương án tổng hợp</button>
-            </div>
-          </div>
-          <div class="synthesis-grid">
-            <div class="synthesis-step">
-              <div class="synthesis-step-label">1. Hệ thống / Phân hệ liên quan</div>
-              <div class="synthesis-step-text">${escapeHtml(plan.systemText)}</div>
-            </div>
-            <div class="synthesis-step">
-              <div class="synthesis-step-label">2. Nguyên nhân & Rule áp dụng</div>
-              <div class="synthesis-step-text">${escapeHtml(plan.causeText)}</div>
-            </div>
-            <div class="synthesis-step">
-              <div class="synthesis-step-label">3. Các bước Check lỗi đề xuất</div>
-              <div class="synthesis-step-text">${escapeHtml(plan.checkText)}</div>
-            </div>
-            <div class="synthesis-step">
-              <div class="synthesis-step-label">4. Hướng xử lý hiện tại & Lưu ý</div>
-              <div class="synthesis-step-text">${escapeHtml(plan.actionText)}</div>
-            </div>
-          </div>
-          ${plan.warnText ? `<div class="synthesis-warn">${escapeHtml(plan.warnText)}</div>` : ""}
-        </div>
-      ` : "";
-
-      const canEdit = canEditCases();
-      const cardsHtml = topResults.map(({ item, pct }) => {
-        const isOutdated = item.outdated === true || item.outdated === "true";
-        const previewBody = item.solution || item.checkGuide || item.cause || "(Bấm để xem chi tiết)";
-        const imgCount = item.images ? item.images.length : 0;
-        const menuTrail = [item.mainMenu, item.subMenu].filter(Boolean).join(" › ");
-
-        return `
-          <div class="result-card ${isOutdated ? 'is-outdated-card' : ''}" onclick="openDetailModal('${item.id}')">
-            <div class="result-card-top">
-              <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
-                <span class="badge-seller">${escapeHtml(item.seller || "CHUNG")}</span>
-                ${item.module ? `<span style="font-weight:700; color:var(--primary);">${escapeHtml(item.module)}</span>` : ""}
-                ${menuTrail ? `<span class="menu-badge">📂 ${escapeHtml(menuTrail)}</span>` : ""}
-                ${item.date ? `<span class="author-badge">📅 ${escapeHtml(item.date)}</span>` : ""}
-                ${rawQuery ? `<span class="match-badge">Độ khớp ~${pct}%</span>` : ""}
-                ${isOutdated ? `<span class="badge-old">⚠️ Rule cũ</span>` : ""}
-                ${item.author ? `<span class="author-badge">👤 ${escapeHtml(item.author)}</span>` : ""}
-                ${imgCount > 0 ? `<span class="img-count-badge">🖼️ ${imgCount} ảnh</span>` : ""}
-              </div>
-              <div style="display:flex; gap:6px; flex-wrap:wrap;" onclick="event.stopPropagation()">
-                ${item.docLink ? `<a href="${escapeHtml(item.docLink)}" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">📄 Tài liệu</a>` : ""}
-                <button class="btn btn-outline btn-sm" onclick="copySolution('${item.id}')">📋 Copy xử lý</button>
-                ${canEdit ? `<button class="btn btn-warning btn-sm" onclick="quickToggleOutdated('${item.id}')">${isOutdated ? '✅ Thành Rule mới' : '🔄 Thành Rule cũ'}</button>` : ""}
-                ${canEdit ? `<button class="btn btn-outline btn-sm" onclick="openEditModal('${item.id}')">✏️ Chỉnh sửa</button>` : ""}
-              </div>
-            </div>
-            <div class="result-card-title">${renderFormattedText(item.symptom || "-", rawQuery, profile.expandedTerms)}</div>
-            <div class="result-card-body">${renderFormattedText(previewBody, rawQuery, profile.expandedTerms)}</div>
-          </div>
-        `;
-      }).join("");
-
-      container.innerHTML = `
-        ${synthesisHtml}
-        <div style="margin-bottom:8px; font-size:12.5px; color:var(--muted);">
-          Tìm thấy <b>${scored.length}</b> case liên quan trong nhật ký — đang hiển thị <b>Top ${topResults.length}</b> case sát nhất:
-        </div>
-        <div class="result-cards">${cardsHtml}</div>
-      `;
-    };
-
-    // TAB 2: XEM NHẬT KÝ TOÀN BỘ
-    window.handleLogSearchInput = () => {
-      syncClearButtonVisibility("logSearchInput", "btnClearLogSearch");
-      clearTimeout(logTimer);
-      logTimer = setTimeout(() => { logCurrentPage = 1; renderLogTable(); }, 150);
-    };
-
-    window.clearLogSearchText = () => {
-      const input = document.getElementById("logSearchInput");
-      input.value = "";
-      syncClearButtonVisibility("logSearchInput", "btnClearLogSearch");
-      input.focus();
-      logCurrentPage = 1;
-      renderLogTable();
-    };
-
-    window.debouncedLogAuthorSearch = () => {
-      clearTimeout(logTimer);
-      logTimer = setTimeout(() => { logCurrentPage = 1; renderLogTable(); }, 150);
-    };
-
-    window.resetLogPageAndRender = () => { logCurrentPage = 1; renderLogTable(); };
-    window.goToLogPage = (page) => { logViewAll = false; logCurrentPage = page; renderLogTable(); };
-    window.toggleLogViewAll = () => { logViewAll = !logViewAll; logCurrentPage = 1; renderLogTable(); };
-
-    function renderPaginationButtons(totalPages) {
-      const container = document.getElementById("paginationControls");
-      if (isGuestUser()) { container.innerHTML = ""; return; }
-
-      let html = "";
-      if (!logViewAll && totalPages > 1) {
-        const pages = [];
-        for (let p = 1; p <= totalPages; p++) {
-          if (p === 1 || p === totalPages || (p >= logCurrentPage - 2 && p <= logCurrentPage + 2)) {
-            pages.push(p);
-          } else if (pages[pages.length - 1] !== "...") {
-            pages.push("...");
-          }
-        }
-        pages.forEach(p => {
-          if (p === "...") html += `<span style="padding:0 4px; color:var(--muted);">...</span>`;
-          else html += `<button class="page-btn ${p === logCurrentPage ? "active" : ""}" onclick="goToLogPage(${p})">${p}</button>`;
-        });
-      }
-      html += `<button class="page-btn view-all-btn ${logViewAll ? 'active' : ''}" onclick="toggleLogViewAll()">${logViewAll ? '📑 Thu gọn phân trang (50/trang)' : '📋 Xem tất cả'}</button>`;
-      container.innerHTML = html;
-    }
-
-    function renderTableImagesCell(images) {
-      if (!Array.isArray(images) || images.length === 0) return "-";
-      const previewImgs = images.slice(0, 2);
-      const extraCount = images.length - previewImgs.length;
-      return `
-        <div class="table-img-list">
-          ${previewImgs.map((src, idx) => `
-            <img src="${escapeHtml(src)}" alt="Ảnh ${idx + 1}" class="table-thumb-img" loading="lazy" title="Bấm để phóng to ảnh"
-              onclick="event.stopPropagation(); openLightbox('${escapeHtml(src)}')" onerror="this.style.display='none'" />
-          `).join("")}
-          ${extraCount > 0 ? `<span class="table-img-more" title="Còn ${extraCount} ảnh nữa — bấm vào dòng để xem tất cả">+${extraCount}</span>` : ""}
-        </div>
-      `;
-    }
-
-    window.renderLogTable = () => {
-      syncClearButtonVisibility("logSearchInput", "btnClearLogSearch");
-      const tbody = document.getElementById("tableBody");
-
-      if (isGuestUser()) {
-        document.getElementById("logResultCount").textContent = "Tổng cộng 0 case (Tài khoản Guest — chưa cấp quyền)";
-        document.getElementById("pageInfoText").textContent = "Trang 1 / 1 (Hiển thị 0 dòng)";
-        renderPaginationButtons(1);
-        tbody.innerHTML = `<tr><td colspan="12" style="text-align:center; padding:32px; color:var(--muted);">Chưa có dữ liệu. Vui lòng liên hệ Admin để được phân quyền xem dữ liệu.</td></tr>`;
-        return;
-      }
-
-      const q = normalizeText(document.getElementById("logSearchInput").value.trim());
-      const modFilter = document.getElementById("logModuleFilter").value;
-      const menuFilter = document.getElementById("logMainMenuFilter").value;
-      const authorFilterNorm = normalizeText(document.getElementById("logAuthorFilter").value.trim());
-      const statusFilter = document.getElementById("logStatusFilter").value;
-      const sortOrder = document.getElementById("logSortFilter").value;
-
-      const filtered = allIssues.filter(item => {
-        const itemSeller = item.seller || "CHUNG";
-        if (selectedSeller !== "ALL" && itemSeller !== selectedSeller) return false;
-        if (modFilter && normFilterKey(item.module) !== modFilter) return false;
-        if (menuFilter && normFilterKey(item.mainMenu) !== menuFilter) return false;
-        if (authorFilterNorm && !item._normAuthor.includes(authorFilterNorm)) return false;
-        const isOutdated = item.outdated === true || item.outdated === "true";
-        if (statusFilter === "active" && isOutdated) return false;
-        if (statusFilter === "outdated" && !isOutdated) return false;
+      filteredCases = allCases.filter(c => {
+        if (selectedSeller !== "ALL" && c.seller !== selectedSeller) return false;
+        if (hideOld && c.outdated) return false;
         if (!q) return true;
-        const normPhrase = q.replace(/\s+/g, " ");
-        if (normPhrase.includes(" ")) {
-          if (item._normAll.includes(normPhrase)) return true;
-          const alt1 = normPhrase.replace(/\b1 phan\b/g, "mot phan");
-          const alt2 = normPhrase.replace(/\bmot phan\b/g, "1 phan");
-          if (alt1 !== normPhrase && item._normAll.includes(alt1)) return true;
-          if (alt2 !== normPhrase && item._normAll.includes(alt2)) return true;
-        }
-        return q.split(/\s+/).every(word => item._normAll.includes(word));
+        const hay = normalizeText(`${c.seller} ${c.module} ${c.symptom} ${c.solution} ${c.checkGuide || ""}`);
+        return q.split(/\s+/).every(tok => hay.includes(tok));
       });
 
-      filtered.sort((a, b) => {
-        if (q && q.includes(" ")) {
-          const normPhrase = q.replace(/\s+/g, " ");
-          const aExact = a._normAll.includes(normPhrase) ? 1 : 0;
-          const bExact = b._normAll.includes(normPhrase) ? 1 : 0;
-          if (aExact !== bExact) return bExact - aExact;
-        }
-        const diff = (a._orderIndex || 0) - (b._orderIndex || 0);
-        return sortOrder === "newest" ? -diff : diff;
-      });
-
-      const totalPages = Math.max(1, Math.ceil(filtered.length / LOG_PAGE_SIZE));
-      if (logCurrentPage > totalPages) logCurrentPage = totalPages;
-      if (logCurrentPage < 1) logCurrentPage = 1;
-
-      const pageItems = logViewAll
-        ? filtered
-        : filtered.slice((logCurrentPage - 1) * LOG_PAGE_SIZE, logCurrentPage * LOG_PAGE_SIZE);
-
-      document.getElementById("logResultCount").textContent =
-        `Tổng cộng ${filtered.length} case (Seller: ${selectedSeller === "ALL" ? "Tất cả" : selectedSeller})`;
-      document.getElementById("pageInfoText").textContent = logViewAll
-        ? `Đang hiển thị toàn bộ ${filtered.length} dòng`
-        : `Trang ${logCurrentPage} / ${totalPages} (Hiển thị ${pageItems.length} dòng)`;
-
-      renderPaginationButtons(totalPages);
-
-      if (pageItems.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="12" style="text-align:center; padding:28px; color:var(--muted);">Không tìm thấy case nào khớp điều kiện lọc.</td></tr>`;
-        return;
-      }
-
-      const canEdit = canEditCases();
-      tbody.innerHTML = pageItems.map(item => {
-        const isOutdated = item.outdated === true || item.outdated === "true";
-        const solText = item.solution || item.checkGuide || item.cause || "";
-        const strikeClass = isOutdated ? "strike-row-cell" : "";
-
-        return `
-          <tr class="${isOutdated ? 'row-outdated' : ''}" onclick="openDetailModal('${item.id}')">
-            <td>
-              <div><span class="badge-seller">${escapeHtml(item.seller || "CHUNG")}</span></div>
-              ${isOutdated ? '<div><span class="badge-old">Rule cũ</span></div>' : ''}
-            </td>
-            <td class="cell-meta ${strikeClass}">${escapeHtml(item.date || "-")}</td>
-            <td class="cell-module ${strikeClass}">${escapeHtml(item.module || "-")}</td>
-            <td class="cell-meta ${strikeClass}">${escapeHtml(item.mainMenu || "-")}</td>
-            <td class="cell-meta ${strikeClass}">${escapeHtml(item.subMenu || "-")}</td>
-            <td class="cell-symptom ${strikeClass}"><div class="clamp-3">${renderFormattedText(item.symptom || "-")}</div></td>
-            <td class="cell-solution ${strikeClass}"><div class="clamp-3">${renderFormattedText(solText)}</div></td>
-            <td class="cell-meta">${renderTableImagesCell(item.images)}</td>
-            <td class="cell-meta ${strikeClass}">${item.author ? `👤 ${escapeHtml(item.author)}` : "-"}</td>
-            <td class="cell-meta ${strikeClass}">${item.contact ? `💬 ${escapeHtml(item.contact)}` : "-"}</td>
-            <td class="cell-meta" onclick="event.stopPropagation()">
-              ${item.docLink ? `<a href="${escapeHtml(item.docLink)}" target="_blank" rel="noopener noreferrer" class="doc-link-btn">📄 Tài liệu</a>` : "-"}
-            </td>
-            <td class="cell-actions" onclick="event.stopPropagation()">
-              <button class="btn btn-outline btn-sm" onclick="copySolution('${item.id}')">📋 Copy</button>
-              ${canEdit ? `<button class="btn btn-warning btn-sm" onclick="quickToggleOutdated('${item.id}')">${isOutdated ? '✅ Rule mới' : '🔄 Rule cũ'}</button>` : ""}
-              ${canEdit ? `<button class="btn btn-outline btn-sm" onclick="openEditModal('${item.id}')">✏️ Chỉnh sửa</button>` : ""}
-            </td>
-          </tr>
-        `;
-      }).join("");
-    };
-
-    // CHI TIẾT, THÊM / SỬA & ADMIN
-    window.autoSplitFromSymptom = () => {
-      const parsed = parseNineSections(document.getElementById("editSymptom").value) ||
-                     parseNineSections(document.getElementById("editSolution").value);
-      if (!parsed) {
-        alert("Không nhận diện được các đầu mục đánh số (1. KH báo lỗi... 6. Xử lý hiện tại...) trong ô KH báo lỗi hoặc Xử lý hiện tại.");
-        return;
-      }
-      document.getElementById("editSymptom").value = parsed.symptom || "";
-      if (parsed.system && !document.getElementById("editModule").value.trim()) {
-        document.getElementById("editModule").value = parsed.system;
-      }
-      document.getElementById("editCause").value = parsed.cause || "";
-      document.getElementById("editRule").value = parsed.rule || "";
-      document.getElementById("editCheckGuide").value = parsed.checkGuide || "";
-      document.getElementById("editSolution").value = parsed.solution || "";
-      document.getElementById("editRootCause").value = parsed.rootCause || "";
-      document.getElementById("editTickets").value = parsed.tickets || "";
-      document.getElementById("editNotes").value = parsed.notes || "";
-      showToast("✨ Đã tự động tách nội dung vào đúng 9 mục!");
-    };
-
-    function formatFullNineText(item) {
-      return [
-        `1. KH báo lỗi: ${item.symptom || ""}`,
-        `2. Hệ thống liên quan: ${item.module || ""}`,
-        item.cause ? `3. Nguyên nhân gây ra: ${item.cause}` : "",
-        item.rule ? `4. Rule hệ thống áp dụng: ${item.rule}` : "",
-        item.checkGuide ? `5. Hdan check lỗi: ${item.checkGuide}` : "",
-        item.solution ? `6. Xử lý hiện tại (case by case): ${item.solution}` : "",
-        item.rootCause ? `7. Xử lý hệ thống triệt để (root cause) cần làm: ${item.rootCause}` : "",
-        item.tickets ? `8. Ticket liên quan: ${item.tickets}` : "",
-        item.notes ? `9. Ghi chú: ${item.notes}` : ""
-      ].filter(Boolean).join("\n").replace(/~~/g, "");
+      renderTable();
     }
 
-    window.copySolution = (id) => {
-      const item = allIssues.find(x => x.id === id);
-      if (!item) return;
-      const textToCopy = (item.cause || item.rule || item.checkGuide || item.rootCause)
-        ? formatFullNineText(item)
-        : (item.solution || item.symptom || "").replace(/~~/g, "");
-      navigator.clipboard.writeText(textToCopy);
-      showToast("✅ Đã copy nội dung xử lý vào bộ nhớ tạm!");
-    };
-
-    window.openDetailModal = (id) => {
-      const item = allIssues.find(x => x.id === id);
-      if (!item) return;
-      const isOutdated = item.outdated === true || item.outdated === "true";
-
-      document.getElementById("detailTitle").innerHTML =
-        `<span class="badge-seller">${escapeHtml(item.seller || "CHUNG")}</span> ${escapeHtml(item.module || "")} ${isOutdated ? '<span class="badge-old">⚠️ Rule cũ (Đã gạch bỏ)</span>' : ''}`;
-
-      const renderBlock = (label, val) => val ? `
-        <div class="detail-section">
-          <div class="detail-section-title">${label}</div>
-          <div class="detail-section-content ${isOutdated ? 'is-outdated-detail' : ''}">${renderFormattedText(val)}</div>
-        </div>
-      ` : "";
-
-      const imagesHtml = (item.images && item.images.length > 0) ? `
-        <div class="detail-section">
-          <div class="detail-section-title">🖼️ Hình ảnh minh họa (${item.images.length} ảnh — bấm vào ảnh để phóng to)</div>
-          <div class="image-grid">
-            ${item.images.map((src, i) => `
-              <div class="image-thumb-card"><img src="${src}" alt="Ảnh ${i + 1}" onclick="openLightbox('${src}')" /></div>
-            `).join("")}
-          </div>
-        </div>
-      ` : "";
-
-      document.getElementById("detailBody").innerHTML = `
-        <div style="display:flex; gap:14px; flex-wrap:wrap; font-size:13px; color:var(--text); background:var(--chip-active-bg); padding:8px 12px; border-radius:6px; border:1px solid var(--chip-active-border);">
-          <span>📅 <b>Ngày:</b> ${escapeHtml(item.date || "Chưa có")}</span>
-          <span>📂 <b>Menu chính:</b> ${escapeHtml(item.mainMenu || "Chưa có")}</span>
-          <span>📑 <b>Menu con:</b> ${escapeHtml(item.subMenu || "Chưa có")}</span>
-        </div>
-        ${renderBlock("1. KH báo lỗi / Triệu chứng", item.symptom)}
-        ${renderBlock("3. Nguyên nhân gây ra", item.cause)}
-        ${renderBlock("4. Rule hệ thống áp dụng", item.rule)}
-        ${renderBlock("5. Hướng dẫn check lỗi", item.checkGuide)}
-        ${renderBlock("6. Xử lý hiện tại (Case by case)", item.solution)}
-        ${renderBlock("7. Xử lý hệ thống triệt để (Root cause) cần làm", item.rootCause)}
-        ${renderBlock("8. Ticket liên quan", item.tickets)}
-        ${renderBlock("9. Ghi chú", item.notes)}
-        ${imagesHtml}
-        <div style="display:flex; gap:16px; flex-wrap:wrap; font-size:13px; color:var(--muted); padding-top:4px;">
-          <span>👤 <b>Tên nhân viên:</b> ${escapeHtml(item.author || "Chưa cập nhật")}</span>
-          <span>💬 <b>Đầu mối:</b> ${escapeHtml(item.contact || "Chưa cập nhật")}</span>
-          ${item.docLink ? `<span>📄 <a href="${escapeHtml(item.docLink)}" target="_blank" rel="noopener noreferrer">Mở Tài liệu</a></span>` : ""}
-        </div>
-      `;
-
-      document.getElementById("detailCopyBtn").onclick = () => copySolution(id);
-      const editBtn = document.getElementById("detailEditBtn");
-      const toggleBtn = document.getElementById("detailToggleRuleBtn");
-
-      if (canEditCases()) {
-        editBtn.classList.remove("hidden");
-        editBtn.onclick = () => { closeModal("detailModal"); openEditModal(id); };
-        toggleBtn.classList.remove("hidden");
-        toggleBtn.textContent = isOutdated ? "✅ Khôi phục thành Rule mới" : "🔄 Chuyển thành Rule cũ";
-        toggleBtn.onclick = async () => { await quickToggleOutdated(id); openDetailModal(id); };
-      } else {
-        editBtn.classList.add("hidden");
-        toggleBtn.classList.add("hidden");
-      }
-      openModal("detailModal");
-    };
-
-    window.openEditModal = (id = null) => {
-      if (!canEditCases()) return;
-      const sellerSelect = document.getElementById("editSeller");
-      sellerSelect.innerHTML = sellersList.map(s => `<option value="${s}">${s}</option>`).join("");
-
-      if (!id) {
-        const now = new Date();
-        const todayStr = `${String(now.getDate()).padStart(2, "0")}/${String(now.getMonth() + 1).padStart(2, "0")}/${now.getFullYear()}`;
-        document.getElementById("editModalTitle").textContent = "Thêm Case mới (Mẫu 9 mục chuẩn)";
-        document.getElementById("editId").value = "";
-        sellerSelect.value = selectedSeller !== "ALL" ? selectedSeller : (sellersList[0] || "CHUNG");
-        document.getElementById("editDate").value = todayStr;
-        document.getElementById("editModule").value = "";
-        document.getElementById("editMainMenu").value = "";
-        document.getElementById("editSubMenu").value = "";
-        document.getElementById("editAuthor").value = currentUser?.displayName || "";
-        document.getElementById("editSymptom").value = "";
-        document.getElementById("editCause").value = "";
-        document.getElementById("editRule").value = "";
-        document.getElementById("editCheckGuide").value = "";
-        document.getElementById("editSolution").value = "";
-        document.getElementById("editRootCause").value = "";
-        document.getElementById("editTickets").value = "";
-        document.getElementById("editNotes").value = "";
-        document.getElementById("editContact").value = "";
-        document.getElementById("editOutdated").value = "false";
-        document.getElementById("editDocLink").value = "";
-        currentEditImages = [];
-        renderEditImagesGrid();
-        document.getElementById("btnDeleteIssue").classList.add("hidden");
-      } else {
-        const item = allIssues.find(x => x.id === id);
-        if (!item) return;
-        document.getElementById("editModalTitle").textContent = "Chỉnh sửa Case";
-        document.getElementById("editId").value = item.id;
-        sellerSelect.value = item.seller || "CHUNG";
-        document.getElementById("editDate").value = item.date || "";
-        document.getElementById("editModule").value = item.module || "";
-        document.getElementById("editMainMenu").value = item.mainMenu || "";
-        document.getElementById("editSubMenu").value = item.subMenu || "";
-        document.getElementById("editAuthor").value = item.author || "";
-        document.getElementById("editSymptom").value = item.symptom || "";
-        document.getElementById("editCause").value = item.cause || "";
-        document.getElementById("editRule").value = item.rule || "";
-        document.getElementById("editCheckGuide").value = item.checkGuide || "";
-        document.getElementById("editSolution").value = item.solution || "";
-        document.getElementById("editRootCause").value = item.rootCause || "";
-        document.getElementById("editTickets").value = item.tickets || "";
-        document.getElementById("editNotes").value = item.notes || "";
-        document.getElementById("editContact").value = item.contact || "";
-        document.getElementById("editOutdated").value = item.outdated ? "true" : "false";
-        document.getElementById("editDocLink").value = item.docLink || "";
-        currentEditImages = Array.isArray(item.images) ? [...item.images] : [];
-        renderEditImagesGrid();
-        document.getElementById("btnDeleteIssue").classList.remove("hidden");
-      }
-      openModal("editModal");
-    };
-
-    window.saveIssue = async () => {
-      if (!canEditCases()) return;
-      const id = document.getElementById("editId").value;
-      const btn = document.getElementById("btnSaveIssue");
-      const payload = {
-        seller: document.getElementById("editSeller").value,
-        date: keepExactSheetDate(document.getElementById("editDate").value),
-        module: document.getElementById("editModule").value.trim(),
-        mainMenu: document.getElementById("editMainMenu").value.trim(),
-        subMenu: document.getElementById("editSubMenu").value.trim(),
-        author: document.getElementById("editAuthor").value.trim(),
-        symptom: document.getElementById("editSymptom").value.trim(),
-        cause: document.getElementById("editCause").value.trim(),
-        rule: document.getElementById("editRule").value.trim(),
-        checkGuide: document.getElementById("editCheckGuide").value.trim(),
-        solution: document.getElementById("editSolution").value.trim(),
-        rootCause: document.getElementById("editRootCause").value.trim(),
-        tickets: document.getElementById("editTickets").value.trim(),
-        notes: document.getElementById("editNotes").value.trim(),
-        contact: document.getElementById("editContact").value.trim(),
-        outdated: document.getElementById("editOutdated").value === "true",
-        docLink: sanitizeUrl(document.getElementById("editDocLink").value),
-        images: currentEditImages,
-        updatedAt: Date.now(),
-        updatedBy: currentUser.email
-      };
-
-      if (!id && !payload.symptom && !payload.solution && !payload.checkGuide) {
-        alert("Vui lòng nhập ít nhất nội dung lỗi hoặc cách xử lý cho case mới!");
-        return;
-      }
-
-      btn.disabled = true;
-      btn.textContent = "⏳ Đang lưu...";
-      try {
-        if (id) {
-          await update(ref(db, `issues/${id}`), payload);
-          showToast("✅ Đã cập nhật case!");
-        } else {
-          const maxOrder = allIssues.reduce((max, x) => Math.max(max, Number(x._orderIndex) || 0), 0);
-          payload.orderIndex = maxOrder + 1;
-          await push(ref(db, "issues"), payload);
-          showToast("✅ Đã thêm case mới!");
-        }
-        closeModal("editModal");
-      } catch (err) {
-        alert("Lỗi khi lưu dữ liệu: " + err.message);
-      } finally {
-        btn.disabled = false;
-        btn.textContent = "💾 Lưu dữ liệu";
-      }
-    };
-
-    window.deleteCurrentIssue = async () => {
-      if (!canEditCases()) return;
-      const id = document.getElementById("editId").value;
-      if (!id || !confirm("Bạn chắc chắn muốn xóa vĩnh viễn case này?")) return;
-      await remove(ref(db, `issues/${id}`));
-      closeModal("editModal");
-      showToast("🗑️ Đã xóa case.");
-    };
-
-    window.openAdminModal = () => {
-      if (currentRole !== "admin") return;
-      document.getElementById("adminDangerZone").classList.toggle("hidden", !isCurrentSuperAdmin());
-      const adminCountEl = document.getElementById("adminTotalIssuesText");
-      if (adminCountEl) adminCountEl.textContent = allIssues.length;
-      renderAdminSellers();
-      renderAdminUsers();
-      openModal("adminModal");
-    };
-
-    function renderAdminSellers() {
-      const box = document.getElementById("adminSellerList");
-      if (!box) return;
-      box.innerHTML = sellersList.map(s => {
-        const locked = isProtectedDefaultSeller(s);
-        return `
-          <span class="badge-seller" style="padding:5px 10px; font-size:13px;" title="${locked ? "Seller CHUNG mặc định không thể xóa" : "Xóa Seller"}">
-            ${escapeHtml(s)}
-            ${!locked ? `<button onclick="removeSeller('${escapeHtml(s)}')" style="margin-left:6px; background:none; color:var(--danger); font-weight:bold;">✕</button>` : ""}
-          </span>
-        `;
-      }).join("");
-    }
-
-    window.addSeller = async () => {
-      const name = document.getElementById("newSellerInput").value.trim().toUpperCase();
-      if (!name) return;
-      await set(ref(db, `sellers/${name}`), { name });
-      document.getElementById("newSellerInput").value = "";
-      showToast(`✅ Đã thêm Seller ${name}`);
-    };
-
-    window.removeSeller = async (name) => {
-      const cleanName = String(name || "").trim().toUpperCase();
-      if (!cleanName || isProtectedDefaultSeller(cleanName)) {
-        alert("Seller CHUNG mặc định không thể xóa!");
-        return;
-      }
-      if (!confirm(`Xóa nhãn Seller "${cleanName}"?`)) return;
-      await remove(ref(db, `sellers/${cleanName}`));
-      showToast(`🗑️ Đã xóa Seller ${cleanName}`);
-    };
-
-    function renderAdminUsers() {
-      const list = document.getElementById("adminUserList");
-      if (!list) return;
-      const entries = Object.entries(allowedUsersMap);
-      entries.sort((a, b) => {
-        if (isSuperAdminEmail(a[1]?.email)) return -1;
-        if (isSuperAdminEmail(b[1]?.email)) return 1;
-        const aGuest = normalizeRoleValue(a[1]?.role) === "guest";
-        const bGuest = normalizeRoleValue(b[1]?.role) === "guest";
-        if (aGuest && !bGuest) return -1;
-        if (!aGuest && bGuest) return 1;
-        return String(a[1]?.email || "").localeCompare(String(b[1]?.email || ""));
-      });
-
-      list.innerHTML = entries.map(([key, u]) => {
-        const userEmail = String(u?.email || "");
-        const normalizedRole = normalizeRoleValue(u?.role);
-        const isGuest = normalizedRole === "guest";
-        const isSuperAccount = isSuperAdminEmail(userEmail);
-        const isSelf = userEmail.toLowerCase().trim() === String(currentUser?.email || "").toLowerCase().trim();
-
-        let badgeHtml = isSuperAccount
-          ? `<span class="role-tag-super">SUPER ADMIN</span>`
-          : (isGuest ? `<span class="role-tag-guest">GUEST</span>` : `<span class="role-tag">${escapeHtml(normalizedRole.toUpperCase())}</span>`);
-
-        let rightControlsHtml = "";
-        if (isSuperAccount) {
-          rightControlsHtml = `<span style="font-size:12px; color:var(--warning); font-weight:600;">👑 Admin gốc cao nhất (Đã khóa bảo vệ)</span>`;
-        } else if (isSelf) {
-          rightControlsHtml = `<span style="font-size:12px; color:var(--muted);">(Tài khoản đang đăng nhập)</span>`;
-        } else {
-          rightControlsHtml = `
-            <div style="display:flex; align-items:center; gap:6px;">
-              <select class="role-select-inline" onchange="changeAllowedUserRole('${key}', '${escapeHtml(userEmail)}', this.value)">
-                <optgroup label="Chưa cấp quyền">
-                  <option value="pending" ${isGuest ? "selected" : ""}>Guest (Chưa cấp quyền)</option>
-                </optgroup>
-                <optgroup label="Phân quyền truy cập">
-                  <option value="viewer" ${normalizedRole === "viewer" ? "selected" : ""}>Viewer (Chỉ xem)</option>
-                  <option value="editor" ${normalizedRole === "editor" ? "selected" : ""}>Editor (Thêm/Sửa)</option>
-                  <option value="admin" ${normalizedRole === "admin" ? "selected" : ""}>Admin (Toàn quyền)</option>
-                </optgroup>
-              </select>
-              <button class="btn btn-danger btn-sm" onclick="removeAllowedUser('${key}', '${escapeHtml(userEmail)}')">Xóa</button>
-            </div>
-          `;
-        }
-
-        return `
-          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; padding:8px 12px; background:${isGuest ? 'var(--outdated-bg)' : 'var(--surface-soft)'}; border-radius:6px; border:1px solid ${isGuest ? 'var(--outdated-border)' : 'var(--border)'}; flex-wrap:wrap;">
-            <span><b>${escapeHtml(userEmail)}</b> ${badgeHtml}</span>
-            ${rightControlsHtml}
-          </div>
-        `;
-      }).join("");
-    }
-
-    window.changeAllowedUserRole = async (key, email, newRole) => {
-      if (isSuperAdminEmail(email)) {
-        alert("⛔ Không thể thay đổi quyền của tài khoản Admin gốc!");
-        return;
-      }
-      try {
-        await update(ref(db, `allowed_users/${key}`), { role: newRole, updatedAt: Date.now() });
-        showToast(newRole === "pending" ? `👤 Đã chuyển ${email} về trạng thái Guest` : `✅ Đã cấp quyền ${newRole.toUpperCase()} cho ${email}`);
-      } catch (e) {
-        alert("Lỗi khi cập nhật quyền: " + e.message);
-      }
-    };
-
-    window.addAllowedUser = async () => {
-      const email = normalizeLoginEmail(document.getElementById("newUserEmail").value);
-      const role = document.getElementById("newUserRole").value;
-      if (!email || !email.includes("@")) return alert("Tên đăng nhập / Email không hợp lệ!");
-      if (isSuperAdminEmail(email)) {
-        alert("Tài khoản này đã là Super Admin gốc mặc định!");
-        return;
-      }
-      await remove(ref(db, `deleted_users/${emailToKey(email)}`)).catch(() => {});
-      await set(ref(db, `allowed_users/${emailToKey(email)}`), { email, role, addedAt: Date.now() });
-      document.getElementById("newUserEmail").value = "";
-      showToast(`✅ Đã cấp quyền ${role.toUpperCase()} cho ${email}`);
-    };
-
-    const APPS_SCRIPT_DELETE_USER_URL = "https://script.google.com/macros/s/AKfycbwhv6gpqzaMetPLwBAKtMtYJ65Mp3FgixAo-Wc_ZPjt2W4-Y2klWiXzpjra14hro8aHwQ/exec";
-    const DELETE_USER_SECRET = "TEKO_KB_DELETE_2026";
-
-    window.removeAllowedUser = async (key, email = "") => {
-      if (isSuperAdminEmail(email) || SUPER_ADMIN_EMAILS.some(adminEmail => key === emailToKey(adminEmail))) {
-        alert("⛔ Không thể xóa tài khoản Admin gốc!");
-        return;
-      }
-      if (!confirm(`Xóa vĩnh viễn tài khoản ${email || "này"} khỏi cả hệ thống phân quyền và Firebase Authentication?`)) return;
-      try {
-        const cleanEmail = String(email || "").toLowerCase().trim();
-        if (cleanEmail) {
-          await set(ref(db, `deleted_users/${key}`), {
-            email: cleanEmail,
-            deletedAt: Date.now(),
-            deletedBy: currentUser?.email || ""
-          });
-        }
-        await remove(ref(db, `allowed_users/${key}`));
-        if (APPS_SCRIPT_DELETE_USER_URL && APPS_SCRIPT_DELETE_USER_URL.startsWith("https://")) {
-          fetch(APPS_SCRIPT_DELETE_USER_URL, {
-            method: "POST",
-            mode: "no-cors",
-            headers: { "Content-Type": "text/plain" },
-            body: JSON.stringify({ secret: DELETE_USER_SECRET, email: cleanEmail })
-          }).catch(err => console.warn("Lỗi gọi webhook xóa Auth:", err));
-        }
-        showToast(`🗑️ Đã xóa hoàn toàn tài khoản ${cleanEmail}`);
-      } catch (e) {
-        alert("Lỗi khi xóa tài khoản: " + e.message);
-      }
-    };
-
-    window.exportToExcel = () => {
-      if (isGuestUser()) return;
-      const select = document.getElementById("exportSellerSelect");
-      if (!select) return;
-
-      const sellerSet = new Set(sellersList.map(s => String(s || "").trim().toUpperCase()).filter(Boolean));
-      allIssues.forEach(x => {
-        const s = String(x.seller || "CHUNG").trim().toUpperCase();
-        if (s && s !== "CHUNG") sellerSet.add(s);
-      });
-      const sortedSellers = Array.from(sellerSet).sort((a, b) => a.localeCompare(b, "vi"));
-
-      select.innerHTML =
-        `<option value="ALL">🌐 Tất cả Seller (${allIssues.length} case)</option>` +
-        sortedSellers.map(s => {
-          const count = allIssues.filter(x => String(x.seller || "CHUNG").trim().toUpperCase() === s).length;
-          return `<option value="${escapeHtml(s)}">${escapeHtml(s)} (${count} case)</option>`;
-        }).join("");
-
-      if (selectedSeller !== "ALL" && sellerSet.has(selectedSeller)) {
-        select.value = selectedSeller;
-      } else {
-        select.value = "ALL";
-      }
-
-      updateExportCountPreview();
-      openModal("exportModal");
-    };
-
-    window.updateExportCountPreview = () => {
-      const select = document.getElementById("exportSellerSelect");
-      const preview = document.getElementById("exportCountPreview");
-      if (!select || !preview) return;
-      const chosen = select.value;
-      const count = chosen === "ALL"
-        ? allIssues.length
-        : allIssues.filter(x => String(x.seller || "CHUNG").trim().toUpperCase() === chosen).length;
-      const label = chosen === "ALL" ? "Tất cả Seller" : `Seller ${chosen}`;
-      preview.innerHTML = `Sẽ xuất <b>${count}</b> case thuộc <b>${escapeHtml(label)}</b> ra file Excel (.xlsx).`;
-    };
-
-    window.confirmExportExcel = () => {
-      if (isGuestUser()) return;
-      const select = document.getElementById("exportSellerSelect");
-      const chosen = select ? select.value : "ALL";
-      const rows = chosen === "ALL"
-        ? allIssues
-        : allIssues.filter(x => String(x.seller || "CHUNG").trim().toUpperCase() === chosen);
-
-      if (rows.length === 0) {
-        alert("Không có dữ liệu nào để xuất Excel cho lựa chọn này!");
-        return;
-      }
-
-      const data = rows.map(x => ({
-        "Seller": x.seller || "CHUNG",
-        "Ngày": x.date || "",
-        "Hệ thống liên quan": x.module || "",
-        "Menu chính": x.mainMenu || "",
-        "Menu con": x.subMenu || "",
-        "Tên nhân viên": x.author || "",
-        "KH báo lỗi": (x.symptom || "").replace(/~~/g, ""),
-        "Nguyên nhân gây ra": (x.cause || "").replace(/~~/g, ""),
-        "Rule hệ thống áp dụng": (x.rule || "").replace(/~~/g, ""),
-        "Hướng dẫn check lỗi": (x.checkGuide || "").replace(/~~/g, ""),
-        "Xử lý hiện tại": (x.solution || "").replace(/~~/g, ""),
-        "Xử lý hệ thống triệt để": (x.rootCause || "").replace(/~~/g, ""),
-        "Ticket liên quan": x.tickets || "",
-        "Ghi chú": (x.notes || "").replace(/~~/g, ""),
-        "Đầu mối": x.contact || "",
-        "Tài liệu": x.docLink || "",
-        "Link hình ảnh": Array.isArray(x.images) ? x.images.join("\n") : "",
-        "Số lượng ảnh": x.images ? x.images.length : 0,
-        "Trạng thái": x.outdated ? "Rule cũ" : "Đang áp dụng"
-      }));
-
-      const ws = XLSX.utils.json_to_sheet(data);
-      const wb = XLSX.utils.book_new();
-      const sheetName = chosen === "ALL" ? "Support_KB" : `Support_${chosen}`.slice(0, 31);
-      XLSX.utils.book_append_sheet(wb, ws, sheetName);
-      const dateStr = new Date().toISOString().slice(0, 10);
-      const fileName = chosen === "ALL"
-        ? `Support_Team_Log_ALL_${dateStr}.xlsx`
-        : `Support_Team_Log_${chosen}_${dateStr}.xlsx`;
-      XLSX.writeFile(wb, fileName);
-      closeModal("exportModal");
-      showToast(`✅ Đã xuất ${rows.length} case ra file ${fileName}`);
-    };
-
-    function escapeHtml(str) {
-      return String(str || "")
+    function escapeHtml(text) {
+      return String(text || "")
         .replace(/&/g, "&amp;")
         .replace(/</g, "&lt;")
         .replace(/>/g, "&gt;")
         .replace(/"/g, "&quot;");
     }
+
+    function renderTable() {
+      const tbody = document.getElementById("casesTableBody");
+      document.getElementById("resultCount").textContent = `Đang hiển thị ${filteredCases.length} case`;
+
+      if (!filteredCases.length) {
+        tbody.innerHTML = `<tr><td colspan="5" class="empty-state">Không tìm thấy case phù hợp. Thử đổi từ khóa hoặc chọn lại Seller.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filteredCases.map(c => {
+        const docHtml = c.docUrl
+          ? `<a class="doc-link" href="${escapeHtml(c.docUrl)}" target="_blank" rel="noopener">Mở tài liệu ↗</a>`
+          : `<span style="color:var(--text-muted); font-size:12px;">—</span>`;
+
+        return `
+          <tr class="${c.outdated ? "is-old" : ""}">
+            <td>
+              <span class="badge badge-seller">${escapeHtml(c.seller)}</span>
+              ${c.outdated ? `<span class="badge badge-old">Rule cũ</span>` : ""}
+            </td>
+            <td>${escapeHtml(c.module)}</td>
+            <td class="symptom-text">${escapeHtml(c.symptom)}</td>
+            <td>${escapeHtml(c.solution || c.checkGuide || "")}</td>
+            <td>${docHtml}</td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    // =========================================================================
+    // HỎI AI (BETA) — RÀNG BUỘC TÊN SELLER Ở ĐẦU CÂU
+    // =========================================================================
+    function parseSellerQuestion(rawInput) {
+      const match = rawInput.match(/^\s*([A-Za-z0-9_]+)\s*[-–—]\s*(.+)$/);
+      if (!match) {
+        return {
+          ok: false,
+          error: "Vui lòng nhập đúng định dạng: <TÊN_SELLER> - <Nội dung câu hỏi>
+Ví dụ: PV - người dùng không đăng nhập được"
+        };
+      }
+
+      const rawSeller = match[1].toUpperCase();
+      const normalizedSeller = SELLER_ALIASES[rawSeller];
+      const cleanQuestion = match[2].trim();
+
+      if (!normalizedSeller) {
+        const validList = "CP, IPP, MAXTRUST, PV (PVU), SGC, SOI_BIEN, TAKA, TEKSHOP, VNPOST";
+        return {
+          ok: false,
+          error: `Không nhận diện được Seller "${rawSeller}".
+Các mã hợp lệ: ${validList}`
+        };
+      }
+
+      if (!cleanQuestion) {
+        return {
+          ok: false,
+          error: "Bạn chưa nhập nội dung câu hỏi phía sau dấu '-'.
+Ví dụ: PV - người dùng không đăng nhập được"
+        };
+      }
+
+      return { ok: true, seller: normalizedSeller, question: cleanQuestion };
+    }
+
+    async function askGeminiAI() {
+      const inputEl = document.getElementById("searchInput");
+      const rawInput = inputEl.value.trim();
+      const btn = document.getElementById("btnAskAI");
+      const box = document.getElementById("aiResultBox");
+      const textEl = document.getElementById("aiResultText");
+
+      if (!rawInput) {
+        box.style.display = "block";
+        textEl.textContent = "Bạn hãy nhập câu hỏi theo mẫu: <TÊN_SELLER> - <Mô tả lỗi>
+Ví dụ: PV - người dùng không đăng nhập được";
+        return;
+      }
+
+      const parsed = parseSellerQuestion(rawInput);
+      if (!parsed.ok) {
+        box.style.display = "block";
+        textEl.textContent = parsed.error;
+        return;
+      }
+
+      const { seller: targetSeller, question: cleanQuestion } = parsed;
+
+      // Đồng bộ pill lọc Seller sang đúng Seller vừa nhập
+      selectedSeller = targetSeller;
+      renderSellerPills();
+
+      const qNorm = normalizeText(cleanQuestion);
+      const sellerCases = allCases.filter(c => c.seller === targetSeller);
+      const matchedSellerCases = sellerCases.filter(c => {
+        const hay = normalizeText(`${c.module} ${c.symptom} ${c.solution} ${c.checkGuide || ""}`);
+        return qNorm.split(/\s+/).some(tok => tok && hay.includes(tok));
+      });
+
+      const topCases = (matchedSellerCases.length ? matchedSellerCases : sellerCases)
+        .slice(0, 5)
+        .map(c => ({
+          seller: c.seller || "",
+          module: c.module || "",
+          outdated: Boolean(c.outdated),
+          symptom: c.symptom || "",
+          solution: c.solution || "",
+          checkGuide: c.checkGuide || ""
+        }));
+
+      if (!topCases.length) {
+        box.style.display = "block";
+        textEl.textContent = `Hiện chưa có dữ liệu case nào của Seller ${targetSeller} để AI tham khảo.`;
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = "⏳ Đang tổng hợp...";
+      box.style.display = "block";
+      textEl.textContent = `AI đang đọc ${topCases.length} case của Seller ${targetSeller} và tổng hợp phương án xử lý...`;
+
+      try {
+        const res = await fetch(AI_WEB_APP_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            question: `[Seller: ${targetSeller}] ${cleanQuestion}`,
+            cases: topCases
+          })
+        });
+
+        const data = await res.json();
+        if (data.ok) {
+          textEl.textContent = data.answer;
+        } else {
+          textEl.textContent = "Lỗi từ AI: " + (data.error || "Không rõ nguyên nhân");
+        }
+      } catch (err) {
+        textEl.textContent = "Không kết nối được tới Apps Script Web App: " + err.message;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "✨ Hỏi AI (Beta)";
+      }
+    }
+
+    // =========================================================================
+    // XUẤT EXCEL (SHEETJS)
+    // =========================================================================
+    function exportExcel() {
+      if (!filteredCases.length) {
+        alert("Không có dữ liệu để xuất.");
+        return;
+      }
+      const rows = filteredCases.map((c, i) => ({
+        "STT": i + 1,
+        "Seller": c.seller,
+        "Hệ thống": c.module,
+        "Trạng thái": c.outdated ? "Rule cũ" : "Đang áp dụng",
+        "Lỗi / Tình huống": c.symptom,
+        "Hướng xử lý": c.solution || c.checkGuide || "",
+        "Link tài liệu": c.docUrl || ""
+      }));
+      const ws = XLSX.utils.json_to_sheet(rows);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, selectedSeller === "ALL" ? "Tat_Ca" : selectedSeller);
+      XLSX.writeFile(wb, `Support_Team_Log_${selectedSeller}.xlsx`);
+    }
+
+    // =========================================================================
+    // TẢI DỮ LIỆU TỪ FIREBASE
+    // =========================================================================
+    async function loadCases() {
+      try {
+        if (FIREBASE_DB_URL) {
+          const res = await fetch(FIREBASE_DB_URL);
+          const data = await res.json();
+          if (Array.isArray(data)) {
+            allCases = data.filter(Boolean);
+          } else if (data && typeof data === "object") {
+            allCases = Object.values(data).filter(Boolean);
+          }
+        }
+      } catch (err) {
+        console.warn("Không tải được dữ liệu Firebase, dùng dữ liệu mặc định:", err);
+      } finally {
+        renderSellerPills();
+        applyFilters();
+        document.getElementById("loadingScreen").style.display = "none";
+      }
+    }
+
+    initTheme();
+    loadCases();
   </script>
 </body>
 </html>
